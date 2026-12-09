@@ -10,6 +10,11 @@ on:
     # The branches below must be a subset of the branches above
     branches: [ "master" ]
 
+# A run is superseded by the one of the next commit of its branch or pull request
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-latest

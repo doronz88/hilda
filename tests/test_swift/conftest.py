@@ -16,6 +16,8 @@ from hilda.lldb_importer import lldb
 from hilda.swift import SwiftSymbol
 
 FIXTURES = Path(__file__).parent / "fixtures"
+#: The program the Swift guide shows to its reader.
+EXAMPLE = Path(__file__).parents[2] / "docs" / "examples" / "MyApp.swift"
 LAUNCH_TIMEOUT = 30
 
 
@@ -39,6 +41,17 @@ def swift_probe(tmp_path_factory) -> Path:
     subprocess.run(library, check=True, cwd=build)
     subprocess.run(program, check=True, cwd=build)
     return build / "probe"
+
+
+@pytest.fixture(scope="session")
+def swift_example(tmp_path_factory) -> Path:
+    """Build the program of the Swift guide, with the command the guide gives, and return its path."""
+    if shutil.which("swiftc") is None:
+        pytest.skip("swiftc is not installed")
+
+    build = tmp_path_factory.mktemp("example")
+    subprocess.run(["swiftc", str(EXAMPLE), "-o", str(build / "MyApp")], check=True, cwd=build)
+    return build / "MyApp"
 
 
 def _stopped_at_breakpoint(client: HildaClient) -> bool:

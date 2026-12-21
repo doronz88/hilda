@@ -67,8 +67,8 @@ plugins:
             heading_level: 2
   - llmstxt:
       markdown_description: >-
-        Hilda bridges LLDB and IPython for an improved debugging workflow — symbols, Objective-C
-        support, breakpoints/watchpoints, and a scriptable client.
+        Hilda bridges LLDB and IPython for an improved debugging workflow — symbols, Objective-C and
+        Swift support, breakpoints/watchpoints, and a scriptable client.
       full_output: llms-full.txt
       sections:
         Getting started:
@@ -79,6 +79,7 @@ plugins:
           - hilda-configuration.md
           - hilda-symbols.md
           - hilda-objective-c-support.md
+          - hilda-swift-support.md
           - hilda-method-set.md
           - hilda-shortcuts.md
           - hilda-snippets.md
@@ -87,6 +88,7 @@ plugins:
           - api/client.md
           - api/symbols.md
           - api/breakpoints.md
+          - api/swift.md
           - api/exceptions.md
         Swift ABI reference:
           - swift-abi/index.md
@@ -104,7 +106,7 @@ markdown_extensions:
   - toc: { permalink: true }
   - pymdownx.highlight: { anchor_linenums: true }
   - pymdownx.inlinehilite
-  - pymdownx.snippets
+  - pymdownx.snippets: { check_paths: true }
   - pymdownx.superfences
   - pymdownx.details
   - pymdownx.tabbed: { alternate_style: true }
@@ -124,6 +126,7 @@ nav:
       - Shortcuts: hilda-shortcuts.md
       - Snippets: hilda-snippets.md
       - Swift:
+          - Swift support: hilda-swift-support.md
           - Swift ABI:
               - Overview: swift-abi/index.md
               - Calling convention: swift-abi/calling-convention.md
@@ -136,6 +139,7 @@ nav:
       - HildaClient: api/client.md
       - Symbols & Objective-C: api/symbols.md
       - Breakpoints & watchpoints: api/breakpoints.md
+      - Swift: api/swift.md
       - Exceptions: api/exceptions.md
 
 extra:

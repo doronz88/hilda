@@ -48,6 +48,26 @@ obj.show()
 <div class="hl-feature" markdown>
 <div markdown>
 
+### Swift, by name
+
+Find a Swift type or function by the name Swift gives it, see what it is made of and call it with
+Python values. See [Swift support](hilda-swift-support.md).
+
+</div>
+
+```python
+url = p.swift['Foundation.URL'](fileURLWithPath='/tmp/a.txt')
+print(url.pathExtension)
+
+p.swift['Foundation.JSONEncoder'].show()
+p.swift['MyApp.Counter.greet'].symbol.bp()
+```
+
+</div>
+
+<div class="hl-feature" markdown>
+<div markdown>
+
 ### Recipes for common jobs
 
 [Snippets](hilda-snippets.md) cover everyday tasks such as sniffing XPC traffic, inspecting

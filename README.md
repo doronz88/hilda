@@ -37,7 +37,7 @@ Hilda displays the state of the target process using a [configurable](docs/hilda
 ![img.png](docs/ui.png)
 
 Make sure you familiarize yourself with [`Symbol`s](docs/hilda-symbols.md) and [shortcuts](docs/hilda-shortcuts.md).
-Hilda also has support for [Objective-C](docs/hilda-objective-c-support.md) and various [builtin snippets](docs/hilda-snippets.md).
+Hilda also has support for [Objective-C](docs/hilda-objective-c-support.md), [Swift](docs/hilda-swift-support.md) and various [builtin snippets](docs/hilda-snippets.md).
 
 ## Contributing
 

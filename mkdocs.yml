@@ -88,6 +88,13 @@ plugins:
           - api/symbols.md
           - api/breakpoints.md
           - api/exceptions.md
+        Swift ABI reference:
+          - swift-abi/index.md
+          - swift-abi/calling-convention.md
+          - swift-abi/mangling.md
+          - swift-abi/metadata.md
+          - swift-abi/layout.md
+          - swift-abi/resilience-dispatch-concurrency.md
 
 markdown_extensions:
   - admonition
@@ -116,6 +123,14 @@ nav:
       - Method set: hilda-method-set.md
       - Shortcuts: hilda-shortcuts.md
       - Snippets: hilda-snippets.md
+      - Swift:
+          - Swift ABI:
+              - Overview: swift-abi/index.md
+              - Calling convention: swift-abi/calling-convention.md
+              - Mangling: swift-abi/mangling.md
+              - Metadata: swift-abi/metadata.md
+              - Layout: swift-abi/layout.md
+              - Resilience, dispatch, concurrency: swift-abi/resilience-dispatch-concurrency.md
   - API Reference:
       - Overview: api/index.md
       - HildaClient: api/client.md

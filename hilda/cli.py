@@ -25,6 +25,12 @@ def cli():
 
 
 startup_files_option = click.option("-f", "--startup_files", multiple=True, help="Files to run on start")
+swift_images_option = click.option(
+    "--swift-image",
+    "swift_images",
+    multiple=True,
+    help="A system image whose Swift types and extensions are found without naming it, besides Foundation",
+)
 
 
 def parse_envp(ctx: click.Context, param: click.Parameter, value: list[str]) -> list[str]:
@@ -42,9 +48,11 @@ def parse_envp(ctx: click.Context, param: click.Parameter, value: list[str]) -> 
 @click.argument("hostname", default="localhost")
 @click.argument("port", type=click.INT, default=DEFAULT_HILDA_PORT)
 @startup_files_option
-def remote(hostname: str, port: int, startup_files: list[str]) -> None:
+@swift_images_option
+def remote(hostname: str, port: int, startup_files: list[str], swift_images: list[str]) -> None:
     """Connect to remote debugserver at given address"""
     with create_hilda_client_using_remote_attach(hostname, port) as hilda_client:
+        hilda_client.swift.extension_images.extend(swift_images)
         hilda_client.interact(startup_files=startup_files)
 
 
@@ -52,7 +60,8 @@ def remote(hostname: str, port: int, startup_files: list[str]) -> None:
 @click.option("-n", "--name", help="process name to attach")
 @click.option("-p", "--pid", type=click.INT, help="pid to attach")
 @startup_files_option
-def attach(name: Optional[str], pid: Optional[int], startup_files: list[str]) -> None:
+@swift_images_option
+def attach(name: Optional[str], pid: Optional[int], startup_files: list[str], swift_images: list[str]) -> None:
     """Attach to given process and start a lldb shell"""
     if name is not None:
         hilda_client = create_hilda_client_using_attach_by_name(name)
@@ -60,6 +69,7 @@ def attach(name: Optional[str], pid: Optional[int], startup_files: list[str]) ->
         hilda_client = create_hilda_client_using_attach_by_pid(pid)
     else:
         raise click.UsageError("You must specify a process name or pid")
+    hilda_client.swift.extension_images.extend(swift_images)
     hilda_client.interact(startup_files=startup_files)
     hilda_client.detach()
 
@@ -82,6 +92,7 @@ def cli_bare() -> None:
 @click.option("--cwd", help="Set the working directory for the process")
 @click.option("--flags", type=click.INT, default=0, help="Launch flags (bitmask)")
 @startup_files_option
+@swift_images_option
 def launch(
     exec_path: str,
     argv: list[str],
@@ -92,11 +103,13 @@ def launch(
     cwd: Optional[Path],
     flags: Optional[int],
     startup_files: list[str],
+    swift_images: list[str],
 ) -> None:
     """Attach to a given process and start a lldb shell"""
     argv = list(argv)
     envp = list(envp)
     with create_hilda_client_using_launch(exec_path, argv, envp, stdin, stdout, stderr, cwd, flags) as hilda_client:
+        hilda_client.swift.extension_images.extend(swift_images)
         hilda_client.interact(startup_files=startup_files)
 
 

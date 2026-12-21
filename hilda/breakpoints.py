@@ -3,7 +3,7 @@ from typing import Any, Callable, Optional, Union
 
 import inquirer3
 
-from hilda.exceptions import HildaException
+from hilda.exceptions import EvaluatingExpressionError, HildaException
 from hilda.lldb_importer import lldb
 from hilda.symbol import Symbol
 
@@ -15,6 +15,9 @@ specific module (Tuple[str, str], where the first item is the symbol name and th
 second is the module name) or a Hilda symbol object (Symbol, that inherits from int).
 """
 WhereType = Union[int, str, tuple[str, str], Symbol]
+
+#: The language of the expressions Hilda gives to LLDB: of a condition, and of what a monitor evaluates.
+EXPRESSION_LANGUAGE = "objective-c++"
 
 
 class HildaBreakpoint:
@@ -40,6 +43,8 @@ class HildaBreakpoint:
         self._hilda = hilda
         self._where = where
         self._callback = None
+        # The condition, when Hilda evaluates it at each hit instead of LLDB
+        self._own_condition: Optional[str] = None
 
         # Actual breakpoint from LLDB API
         self.lldb_breakpoint = lldb_breakpoint
@@ -74,18 +79,54 @@ class HildaBreakpoint:
         self._callback = callback
 
         if callback is not None:
-            self.lldb_breakpoint.SetScriptCallbackFunction(
-                "lldb.hilda_client.breakpoints._dispatch_breakpoint_callback"
-            )
+            self._dispatch_hits()
 
     @property
     def condition(self) -> Optional[str]:
-        """An LLDB expression to make this a conditional breakpoint."""
-        return self.lldb_breakpoint.GetCondition()
+        """
+        An LLDB expression to make this a conditional breakpoint.
+
+        It is a C expression, such as `$x0 == 5`, also for a breakpoint in Swift code.
+        """
+        return self._own_condition or self.lldb_breakpoint.GetCondition()
 
     @condition.setter
     def condition(self, condition: Optional[str]) -> None:
-        self.lldb_breakpoint.SetCondition(condition)
+        # LLDB compiles a condition in the language of the code the breakpoint is in. In Swift code that has
+        # debug information `$x0 == 5` does not compile, and LLDB then stops at every hit. Hilda evaluates the
+        # condition of such a breakpoint itself, as C, each time the breakpoint is hit.
+        self._own_condition = condition if condition and self._in_swift_code() else None
+        self.lldb_breakpoint.SetCondition(None if self._own_condition else condition)
+
+        if self._own_condition:
+            self._dispatch_hits()
+
+    def condition_holds(self) -> bool:
+        """
+        Whether to stop at the current hit, for a condition Hilda evaluates itself.
+
+        As with LLDB, a condition that fails to evaluate stops.
+        """
+        if self._own_condition is None:
+            return True
+
+        try:
+            # A comparison is a bool, which evaluate_expression() has no value for
+            holds = self._hilda.evaluate_expression(f"(long)(bool)({self._own_condition})", EXPRESSION_LANGUAGE)
+        except EvaluatingExpressionError as error:
+            self._hilda.log_error(f"Breakpoint #{self.id} stopped, its condition failed to evaluate: {error}")
+            return True
+
+        return holds != 0
+
+    def _in_swift_code(self) -> bool:
+        """Whether a location of the breakpoint is in code compiled from Swift, by its debug information."""
+        languages = (location.GetAddress().GetCompileUnit().GetLanguage() for location in self.locations)
+        return lldb.eLanguageTypeSwift in languages
+
+    def _dispatch_hits(self) -> None:
+        """Have LLDB call Hilda at each hit."""
+        self.lldb_breakpoint.SetScriptCallbackFunction("lldb.hilda_client.breakpoints._dispatch_breakpoint_callback")
 
     @property
     def locations(self) -> list[lldb.SBBreakpointLocation]:
@@ -285,7 +326,8 @@ class BreakpointList:
         :param callback: A callback that will be executed when the breakpoint is hit.
             Note that unless the callback explicitly continues (by calling cont()), the program will not continue.
             The callback will be invoked as callback(hilda, *args), where hilda is the 'HildaClient'.
-        :param condition: An LLDB expression to make this a conditional breakpoint.
+        :param condition: An LLDB expression to make this a conditional breakpoint. It is a C expression,
+            such as `$x0 == 5`, also for a breakpoint in Swift code.
         :param guarded: If true, breakpoint will not be removed unless remove_guarded is requested
         :param override: If True and an existing breakpoint with the same `where` is found, remove the old
             breakpoint and replace it with the new breakpoint. Otherwise, prompt the user.
@@ -358,7 +400,7 @@ class BreakpointList:
                 Callable: user defined function, will be called like `format_function(hilda_client, value)`.
         :param expr: Print LLDB expression (using the provided format).
             E.g., `expr={'$x0': 'x', '$arg1': 'x'}` (to print the value of x0 and arg1).
-            The format behaves like in regs above.
+            The format behaves like in regs above. It is a C expression, also in Swift code.
         :param retval: Print the return value of the function (using the provided format).
             The format behaves like in regs above.
         :param stop: If True, stop whenever the breakpoint is hit (otherwise continue debugging).
@@ -417,7 +459,7 @@ class BreakpointList:
             if expr != {}:
                 log_message += "\nexpr:"
                 for expr_name, fmt in expr.items():
-                    value = hilda.symbol(hilda.evaluate_expression(expr_name))
+                    value = hilda.symbol(hilda.evaluate_expression(expr_name, EXPRESSION_LANGUAGE))
                     log_message += f"\n\t{expr_name} = {format_value(fmt, value)}"
 
             if force_return is not None:
@@ -433,7 +475,7 @@ class BreakpointList:
             if retval is not None:
                 # return from function
                 hilda.finish()
-                value = hilda.evaluate_expression("$arg1")
+                value = hilda.evaluate_expression("$arg1", EXPRESSION_LANGUAGE)
                 log_message += f"\nreturned: {format_value(retval, value)}"
 
             hilda.log_info(log_message)
@@ -508,19 +550,25 @@ class BreakpointList:
         """
         return (bp for bp in self)
 
-    def _dispatch_breakpoint_callback(self, frame, bp_loc, *_) -> None:
+    def _dispatch_breakpoint_callback(self, frame, bp_loc, *_) -> Optional[bool]:
         """
         Route the breakpoint callback the specific breakpoint callback.
 
         :param lldb.SBFrame frame: LLDB Frame object.
         :param lldb.SBBreakpointLocation bp_loc: LLDB Breakpoint location object.
+        :return: False to have LLDB resume without stopping: the condition of the breakpoint does not hold
         """
 
         bp_id = bp_loc.GetBreakpoint().GetID()
         self._hilda._bp_frame = frame
         try:
+            if not self[bp_id].condition_holds():
+                return False
+
             callback = self[bp_id].callback
             if callback is not None:
                 callback(self._hilda, frame, bp_loc, self[bp_id])
         finally:
             self._hilda._bp_frame = None
+
+        return None

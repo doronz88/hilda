@@ -45,7 +45,7 @@ class Symbol(int):
     Hilda's class representing a symbol (not necessarily an LLDB symbol).
     """
 
-    PROXY_METHODS: ClassVar = ["peek", "poke", "peek_str", "monitor", "bp", "disass", "po", "objc_call"]
+    PROXY_METHODS: ClassVar = ["peek", "poke", "peek_str", "monitor", "bp", "disass", "po", "objc_call", "swift_call"]
 
     @classmethod
     def create(
@@ -132,6 +132,14 @@ class Symbol(int):
         return self._client.objc_symbol(self)
 
     @property
+    def swift_symbol(self):
+        """
+        Get a Swift object wrapper of the same address
+        :return: Object representing the instance of a Swift class
+        """
+        return self._client.swift.symbol(self)
+
+    @property
     def cf_description(self) -> str:
         """
         Get output from CFCopyDescription()
@@ -194,6 +202,16 @@ class Symbol(int):
 
     def objc_call(self, selector: str, *params) -> Any:
         return self._client.objc_call(self, selector, *params)
+
+    def swift_call(self, *args, **kwargs) -> Any:
+        return self._client.swift_call(self, *args, **kwargs)
+
+    def peek_swift_str(self) -> str:
+        """
+        Read the Swift.String stored at this address
+        :return: Python string
+        """
+        return self._client.swift.peek_string(self)
 
     def close(self) -> None:
         """Construct compliance."""

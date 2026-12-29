@@ -212,6 +212,15 @@ class WatchpointList:
         :return: The new watchpoint
         """
 
+        # A watchpoint may be hit as soon as it is there: its callback waits until it is all set.
+        wp = self._hilda.serialized(lambda: self._create(where, size, read, write, callback, condition))
+
+        self._hilda.log_info(f"Watchpoint #{wp.id} has been set")
+        return wp
+
+    def _create(
+        self, where: int, size: int, read: bool, write: bool, callback: Optional[Callable], condition: Optional[str]
+    ) -> HildaWatchpoint:
         error = lldb.SBError()
         wp = self._hilda.target.WatchAddress(where, size, read, write, error)
         if not wp.IsValid():
@@ -222,8 +231,6 @@ class WatchpointList:
         wp.condition = condition
 
         self._watchpoints[wp.id] = wp
-
-        self._hilda.log_info(f"Watchpoint #{wp.id} has been set")
         return wp
 
     def remove(self, id_or_wp: Union[int, HildaWatchpoint]) -> None:
@@ -234,7 +241,7 @@ class WatchpointList:
         """
         wp = self[id_or_wp]
         watchpoint_id = wp.id
-        self._hilda.target.DeleteWatchpoint(watchpoint_id)
+        self._hilda.serialized(lambda: self._hilda.target.DeleteWatchpoint(watchpoint_id))
         self._hilda.log_debug(f"Watchpoint #{watchpoint_id} has been removed")
 
     def clear(self) -> None:

@@ -32,8 +32,7 @@ def tick(p: HildaClient) -> Symbol:
     """
     The function the program calls once a second, with the number of calls so far. No breakpoint outlives a test.
 
-    A test leaves the process stopped: removing a breakpoint while its callback runs, on the thread that listens
-    to the process, is a race in Hilda that can leave the process stopped for good.
+    A test leaves the process stopped, for the next one to start from where a breakpoint is not being handled.
     """
     yield p.swift["probe.tick"].symbol
 

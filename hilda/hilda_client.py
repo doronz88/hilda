@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from functools import cached_property, wraps
 from pathlib import Path
-from typing import Any, Callable, Optional, Union
+from typing import Any, Callable, Optional, TypeVar, Union
 
 import click
 import hexdump
@@ -52,6 +52,14 @@ from hilda.symbol import Symbol
 from hilda.symbols import SymbolList
 from hilda.ui.ui_manager import UiManager
 from hilda.watchpoints import WatchpointList
+
+if typing.TYPE_CHECKING:
+    from hilda.launch_lldb import LLDBListenerThread
+
+T = TypeVar("T")
+
+# How many seconds stop() waits for the process to stop.
+STOP_TIMEOUT = 20
 
 lldb.KEYSTONE_SUPPORT = True
 try:
@@ -138,8 +146,20 @@ def stop_is_needed(func: Callable):
 class HildaClient:
     RETVAL_BIT_COUNT = 64
 
-    def __init__(self, debugger: lldb.SBDebugger) -> None:
+    def __init__(self, debugger: lldb.SBDebugger, listener: Optional["LLDBListenerThread"] = None) -> None:
+        """
+        :param debugger: LLDB debugger, whose selected target is the one to work on
+        :param listener: the thread that handles the events of the process, when Hilda runs one of its own
+            and not inside LLDB
+        """
         self.logger = logging.getLogger(__name__)
+        self._listener = listener
+        # Whether stop() is at work. A breakpoint that is hit meanwhile has its callback run from inside it.
+        self._stopping = False
+        # Whether the process was resumed since the last stop it is known to be in: see _is_stopped().
+        self._resumed = False
+        if listener is not None:
+            listener.on_stop = self._on_stop
         self.endianness = "<"
         self.debugger = debugger
         self.target = debugger.GetSelectedTarget()
@@ -354,17 +374,42 @@ class HildaClient:
         """
         return self._std_string(address)
 
+    def serialized(self, function: Callable[[], T]) -> T:
+        """
+        Resume or stop the process, or change its breakpoints, with no callback of a breakpoint running and
+        with the process in the state it reports: on the thread that handles the events of the process, if
+        Hilda runs one. See LLDBListenerThread.call().
+        """
+        if self._listener is None:
+            return function()
+
+        return self._listener.call(function)
+
     def stop(self, *args) -> None:
         """Stop process."""
-        self.debugger.SetAsync(False)
+        self.serialized(self._stop)
 
-        is_running = self.process.GetState() == lldb.eStateRunning
-        if not is_running:
+    def _stop(self) -> None:
+        if self._is_stopped() or self.process.GetState() not in (lldb.eStateRunning, lldb.eStateStopped):
+            self.debugger.SetAsync(False)
             self.log_debug("already stopped")
             return
 
-        if not self.process.Stop().Success():
+        self._stopping = True
+        try:
+            if self._listener is not None:
+                stopped = self._listener.interrupt(STOP_TIMEOUT)
+            else:
+                self.debugger.SetAsync(False)
+                stopped = self.process.Stop().Success()
+        finally:
+            self._stopping = False
+
+        if not stopped:
             self.log_critical("failed to stop process")
+
+        self.debugger.SetAsync(False)
+        self._on_stop()
 
     def run_for(self, seconds: float) -> None:
         """
@@ -378,6 +423,14 @@ class HildaClient:
 
     def cont(self, *args) -> None:
         """Continue process."""
+        self.serialized(self._cont)
+
+    def _cont(self) -> None:
+        if self._stopping:
+            # The callback of a breakpoint that was hit while the user stops the process: it stays stopped.
+            self.log_debug("the process is being stopped")
+            return
+
         is_running = self.process.GetState() == lldb.eStateRunning
 
         if is_running:
@@ -391,6 +444,8 @@ class HildaClient:
         if not self.process.Continue().Success():
             self.log_critical("failed to continue process")
 
+        self._resumed = True
+
     def detach(self) -> None:
         """
         Detach from process.
@@ -398,6 +453,9 @@ class HildaClient:
         Useful in order to exit gracefully so process doesn't get killed
         while you exit
         """
+        self.serialized(self._detach)
+
+    def _detach(self) -> None:
         if not self.process.is_alive:
             return
         if not self.process.Detach().Success():
@@ -781,10 +839,9 @@ class HildaClient:
         If interval is supplied, then if the device is in running state, it will sleep for the interval
         given before and after execution.
         """
-        is_running = self.process.GetState() == lldb.eStateRunning
+        is_running = self.serialized(self._stop_if_running)
 
         if is_running:
-            self.stop()
             time.sleep(interval)
 
         try:
@@ -793,6 +850,32 @@ class HildaClient:
             if is_running:
                 time.sleep(interval)
                 self.cont()
+
+    def _on_stop(self) -> None:
+        """The process has stopped and stays so. This runs on the thread that handles its events."""
+        self._resumed = False
+        self.breakpoints.delete_retired()
+
+    def _is_stopped(self) -> bool:
+        """
+        Whether the process is stopped for sure, which is when its breakpoints can be deleted.
+
+        What LLDB reports is not enough when Hilda handles the events: right after a callback resumed the
+        process, it is reported as stopped until the event of its resuming is handled. So a process is stopped
+        only if nothing resumed it since a stop that was handled.
+        """
+        if self.process.GetState() != lldb.eStateStopped:
+            return False
+
+        return self._listener is None or not self._resumed
+
+    def _stop_if_running(self) -> bool:
+        """:return: whether the process was running"""
+        is_running = self.process.GetState() == lldb.eStateRunning
+        if is_running:
+            self._stop()
+
+        return is_running
 
     @contextmanager
     def safe_malloc(self, size: int):

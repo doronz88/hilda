@@ -236,16 +236,19 @@ class BreakpointList:
         """
         self._hilda = hilda
         self._breakpoints = {}
+        # The IDs of the breakpoints that were removed while the process ran, which LLDB still has: see _retire().
+        self._retired: set[int] = set()
 
     def __contains__(self, id_or_name_or_bp: Union[int, str, HildaBreakpoint]):
         return self.get(id_or_name_or_bp) is not None
 
     def __iter__(self):
         for bp in self._hilda.target.breakpoint_iter():
-            yield self[bp.GetID()]
+            if bp.GetID() not in self._retired:
+                yield self[bp.GetID()]
 
     def __len__(self) -> int:
-        return self._hilda.target.GetNumBreakpoints()
+        return sum(1 for _ in self)
 
     def __getitem__(self, id_or_name_or_bp: Union[int, str, HildaBreakpoint]) -> HildaBreakpoint:
         """
@@ -297,7 +300,7 @@ class BreakpointList:
         else:
             raise TypeError()
 
-        if not bp.IsValid():
+        if not bp.IsValid() or bp.GetID() in self._retired:
             return None
 
         bp_id = bp.GetID()
@@ -342,6 +345,20 @@ class BreakpointList:
             for bp in [bp for bp in self if where == bp.where]:
                 del self[bp]
 
+        # A breakpoint may be hit as soon as it is there: its callback waits until it is all set.
+        bp = self._hilda.serialized(lambda: self._create(where, callback, condition, guarded, description))
+
+        self._hilda.log_info(f"Breakpoint #{bp.id} has been set")
+        return bp
+
+    def _create(
+        self,
+        where: WhereType,
+        callback: Optional[Callable],
+        condition: Optional[str],
+        guarded: bool,
+        description: Optional[str],
+    ) -> HildaBreakpoint:
         if isinstance(where, int):
             bp = self._hilda.target.BreakpointCreateByAddress(where)
         elif isinstance(where, str):
@@ -360,8 +377,6 @@ class BreakpointList:
         bp.guarded = guarded
 
         self._breakpoints[bp.id] = bp
-
-        self._hilda.log_info(f"Breakpoint #{bp.id} has been set")
         return bp
 
     def add_monitor(
@@ -509,8 +524,42 @@ class BreakpointList:
         # Removing a breakpoint without using this function would leak the breakpoint in self._breakpoints
 
         breakpoint_id = bp.id
-        self._hilda.target.BreakpointDelete(breakpoint_id)
+        self._hilda.serialized(lambda: self._delete(bp))
         self._hilda.log_debug(f"Breakpoint #{breakpoint_id} has been removed")
+
+    def _delete(self, bp: HildaBreakpoint) -> None:
+        if not self._hilda._is_stopped():
+            self._retire(bp)
+            return
+
+        self.delete_retired()
+        self._hilda.target.BreakpointDelete(bp.id)
+
+    def _retire(self, bp: HildaBreakpoint) -> None:
+        """
+        Remove a breakpoint from a process that runs, without deleting it yet.
+
+        A running process may hit a breakpoint just as LLDB deletes it. The stop is then one at a breakpoint
+        LLDB no longer knows, whose callback does not run, and the process is left stopped with nothing to
+        resume it; the trap may even stay in the process, which then stops there at every call. So the
+        breakpoint stays in place, with nothing left to do: its next hit resumes the process and deletes it,
+        which LLDB does at a moment that is safe, and so does the next stop of the process. For Hilda the
+        breakpoint is gone at once.
+        """
+        lldb_breakpoint = bp.lldb_breakpoint
+        lldb_breakpoint.SetCondition(None)
+        lldb_breakpoint.SetAutoContinue(True)
+        lldb_breakpoint.SetOneShot(True)
+
+        self._retired.add(bp.id)
+        self._breakpoints.pop(bp.id, None)
+
+    def delete_retired(self) -> None:
+        """Delete the breakpoints that were removed while the process ran, now that it is stopped."""
+        retired, self._retired = self._retired, set()
+        for breakpoint_id in retired:
+            # One that was hit meanwhile is deleted already.
+            self._hilda.target.BreakpointDelete(breakpoint_id)
 
     def clear(self, remove_guarded: bool = False) -> None:
         """
@@ -560,6 +609,10 @@ class BreakpointList:
         """
 
         bp_id = bp_loc.GetBreakpoint().GetID()
+        if bp_id in self._retired:
+            # It was removed: LLDB resumes the process and deletes it.
+            return None
+
         self._hilda._bp_frame = frame
         try:
             if not self[bp_id].condition_holds():

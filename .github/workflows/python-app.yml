@@ -8,7 +8,7 @@ on:
     branches: [ '**' ]
   pull_request:
     # The branches below must be a subset of the branches above
-    branches: [ "master" ]
+    branches: [ "main" ]
 
 # A run is superseded by the one of the next commit of its branch or pull request
 concurrency:

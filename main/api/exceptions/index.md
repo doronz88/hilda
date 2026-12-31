@@ -196,3 +196,24 @@ class InvalidThreadIndexError(HildaException):
 
     pass
 ```
+
+### SwiftError
+
+Bases: `HildaException`
+
+Raise when a called Swift function throws.
+
+Source code in `hilda/exceptions.py`
+
+```
+class SwiftError(HildaException):
+    """Raise when a called Swift function throws."""
+
+    def __init__(self, error, description: str) -> None:
+        """
+        :param hilda.symbol.Symbol error: the thrown error, a boxed ``any Error`` the caller owns
+        :param description: its description
+        """
+        super().__init__(description)
+        self.error = error
+```

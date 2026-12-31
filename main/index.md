@@ -22,6 +22,18 @@ obj = NSDictionary.capture_self(True)
 obj.show()
 ```
 
+### Swift, by name
+
+Find a Swift type or function by the name Swift gives it, see what it is made of and call it with Python values. See [Swift support](https://doronz88.github.io/hilda/latest/hilda-swift-support/index.md).
+
+```
+url = p.swift['Foundation.URL'](fileURLWithPath='/tmp/a.txt')
+print(url.pathExtension)
+
+p.swift['Foundation.JSONEncoder'].show()
+p.swift['MyApp.Counter.greet'].symbol.bp()
+```
+
 ### Recipes for common jobs
 
 [Snippets](https://doronz88.github.io/hilda/latest/hilda-snippets/index.md) cover everyday tasks such as sniffing XPC traffic, inspecting `dyld` and walking Mach-O images.

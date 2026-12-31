@@ -2,7 +2,7 @@
 
 > Hilda bridges LLDB and IPython to deliver an improved debugging workflow.
 
-Hilda bridges LLDB and IPython for an improved debugging workflow — symbols, Objective-C support, breakpoints/watchpoints, and a scriptable client.
+Hilda bridges LLDB and IPython for an improved debugging workflow — symbols, Objective-C and Swift support, breakpoints/watchpoints, and a scriptable client.
 
 ## Getting started
 
@@ -15,6 +15,7 @@ Hilda bridges LLDB and IPython for an improved debugging workflow — symbols, O
 - [Configuration](https://doronz88.github.io/hilda/latest/hilda-configuration/index.md)
 - [Symbols](https://doronz88.github.io/hilda/latest/hilda-symbols/index.md)
 - [Objective-C support](https://doronz88.github.io/hilda/latest/hilda-objective-c-support/index.md)
+- [Swift support](https://doronz88.github.io/hilda/latest/hilda-swift-support/index.md)
 - [Method set](https://doronz88.github.io/hilda/latest/hilda-method-set/index.md)
 - [Shortcuts](https://doronz88.github.io/hilda/latest/hilda-shortcuts/index.md)
 - [Snippets](https://doronz88.github.io/hilda/latest/hilda-snippets/index.md)
@@ -25,5 +26,15 @@ Hilda bridges LLDB and IPython for an improved debugging workflow — symbols, O
 - [HildaClient](https://doronz88.github.io/hilda/latest/api/client/index.md)
 - [Symbols & Objective-C](https://doronz88.github.io/hilda/latest/api/symbols/index.md)
 - [Breakpoints & watchpoints](https://doronz88.github.io/hilda/latest/api/breakpoints/index.md)
+- [Swift](https://doronz88.github.io/hilda/latest/api/swift/index.md)
 - [Exceptions](https://doronz88.github.io/hilda/latest/api/exceptions/index.md)
+
+## Swift ABI reference
+
+- [Overview](https://doronz88.github.io/hilda/latest/swift-abi/index.md)
+- [Calling convention](https://doronz88.github.io/hilda/latest/swift-abi/calling-convention/index.md)
+- [Mangling](https://doronz88.github.io/hilda/latest/swift-abi/mangling/index.md)
+- [Metadata](https://doronz88.github.io/hilda/latest/swift-abi/metadata/index.md)
+- [Layout](https://doronz88.github.io/hilda/latest/swift-abi/layout/index.md)
+- [Resilience, dispatch, concurrency](https://doronz88.github.io/hilda/latest/swift-abi/resilience-dispatch-concurrency/index.md)
 

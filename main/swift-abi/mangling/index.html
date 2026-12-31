@@ -1,0 +1,2367 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+      
+      
+      
+        <link rel="canonical" href="https://doronz88.github.io/hilda/latest/swift-abi/mangling/">
+      
+      
+        <link rel="prev" href="../calling-convention/">
+      
+      
+        <link rel="next" href="../metadata/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Mangling - Hilda</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"IBM Plex Sans";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/hilda.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mangling - Hilda">
+  <meta property="og:description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+  <meta property="og:image" content="https://doronz88.github.io/hilda/latest/assets/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:url" content="https://doronz88.github.io/hilda/latest/swift-abi/mangling/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mangling - Hilda">
+  <meta name="twitter:description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+  <meta name="twitter:image" content="https://doronz88.github.io/hilda/latest/assets/social-card.png">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#swift-name-mangling" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release.
+  <a href="../../.."><strong>Go to the latest release.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Hilda" class="md-header__button md-logo" aria-label="Hilda" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Hilda
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Mangling
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/doronz88/hilda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    doronz88/hilda
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../hilda-modes-of-operation/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Hilda" class="md-nav__button md-logo" aria-label="Hilda" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    Hilda
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/doronz88/hilda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    doronz88/hilda
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-modes-of-operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modes of operation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-symbols/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Symbols
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-objective-c-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Objective-C support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-method-set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Method set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-shortcuts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shortcuts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-snippets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Snippets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Swift
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-swift-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_8_2" id="__nav_3_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift ABI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_8_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Swift ABI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calling-convention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calling convention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mangling
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mangling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prefixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prefixes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-a-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#identifiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Identifiers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#substitutions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Substitutions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#entities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generic-signatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generic signatures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#symbol-suffixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Symbol suffixes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#type-names-stored-in-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Type names stored in metadata
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#looking-up-metadata-by-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Looking up metadata by name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#demangling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Demangling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-name-does-not-say" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a name does not say
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../resilience-dispatch-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resilience, dispatch, concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HildaClient
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/symbols/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Symbols & Objective-C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/breakpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Breakpoints & watchpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/swift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exceptions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prefixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prefixes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-a-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#identifiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Identifiers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#substitutions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Substitutions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#entities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generic-signatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generic signatures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#symbol-suffixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Symbol suffixes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#type-names-stored-in-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Type names stored in metadata
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#looking-up-metadata-by-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Looking up metadata by name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#demangling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Demangling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-name-does-not-say" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a name does not say
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/doronz88/hilda/edit/main/docs/swift-abi/mangling.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="swift-name-mangling">Swift name mangling<a class="headerlink" href="#swift-name-mangling" title="Permanent link">&para;</a></h1>
+<p>A mangled name encodes a declaration's module, context, name and type in one string. This page covers how to
+read such a name, how types and entities are encoded, the suffixes of compiler-generated symbols, and how to
+turn a mangled type name into metadata or readable text at run time.</p>
+<h2 id="prefixes">Prefixes<a class="headerlink" href="#prefixes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$s</code></td>
+<td>Stable mangling, Swift 5 and later</td>
+</tr>
+<tr>
+<td><code>$S</code></td>
+<td>Swift 4.2</td>
+</tr>
+<tr>
+<td><code>_T0</code></td>
+<td>Swift 4.0. The operators are the same, but argument labels sit inside the parameter tuple</td>
+</tr>
+<tr>
+<td><code>_Tt</code></td>
+<td>Objective-C runtime name of a Swift class or protocol: <code>_TtC&lt;module&gt;&lt;name&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>Mach-O adds the C underscore to every symbol, so a <code>$s</code> name is <code>_$s</code> on disk. The async top-level entry point
+is named <code>async_Main</code> and has no prefix. A <code>.</code> where an operator is expected ends the mangling. What follows
+it, such as <code>.1</code> or <code>.cold</code>, is a suffix added by LLVM.</p>
+<h2 id="reading-a-name">Reading a name<a class="headerlink" href="#reading-a-name" title="Permanent link">&para;</a></h2>
+<p>A name is a flat list of operators in postfix order: operands come first, then the operator that consumes
+them. A reader keeps a stack. Each operator pops its operands and pushes one result. An identifier is an
+operand, and a later operator decides what it means. In <code>4Test3FooC</code> the trailing <code>C</code> makes <code>Foo</code> a class in
+module <code>Test</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kd">func</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="kc">_</span><span class="w"> </span><span class="n">point</span><span class="p">:</span><span class="w"> </span><span class="n">Point</span><span class="p">,</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="n">factor</span><span class="p">:</span><span class="w"> </span><span class="nb">Double</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="n">Point</span><span class="w">   </span><span class="c1">// in module probe, where Point is a struct</span>
+</code></pre></div>
+<p>The symbol is <code>$s5probe5scale_2byAA5PointVAE_SdtF</code>. It demangles to
+<code>probe.scale(_: probe.Point, by: Swift.Double) -&gt; probe.Point</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$s</code></td>
+<td>Prefix</td>
+</tr>
+<tr>
+<td><code>5probe</code></td>
+<td>Identifier <code>probe</code>, the module</td>
+</tr>
+<tr>
+<td><code>5scale</code></td>
+<td>Identifier <code>scale</code>, the function name</td>
+</tr>
+<tr>
+<td><code>_</code></td>
+<td>Label of the first parameter: none</td>
+</tr>
+<tr>
+<td><code>2by</code></td>
+<td>Label of the second parameter: <code>by</code></td>
+</tr>
+<tr>
+<td><code>AA</code></td>
+<td>Substitution 0, <code>probe</code></td>
+</tr>
+<tr>
+<td><code>5Point</code></td>
+<td>Identifier <code>Point</code></td>
+</tr>
+<tr>
+<td><code>V</code></td>
+<td>Struct: pops <code>Point</code> and its context and pushes <code>probe.Point</code>, the result type</td>
+</tr>
+<tr>
+<td><code>AE</code></td>
+<td>Substitution 4, <code>probe.Point</code>, the first parameter</td>
+</tr>
+<tr>
+<td><code>_</code></td>
+<td>Ends the first tuple element</td>
+</tr>
+<tr>
+<td><code>Sd</code></td>
+<td><code>Swift.Double</code>, the second parameter</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>Tuple: the parameter list <code>(probe.Point, Swift.Double)</code></td>
+</tr>
+<tr>
+<td><code>F</code></td>
+<td>Function: pops parameters, result, labels, name and context</td>
+</tr>
+</tbody>
+</table>
+<h2 id="identifiers">Identifiers<a class="headerlink" href="#identifiers" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;len&gt;&lt;chars&gt;</code></td>
+<td>Plain identifier, such as <code>5probe</code></td>
+</tr>
+<tr>
+<td><code>0...</code></td>
+<td>Identifier with word substitutions</td>
+</tr>
+<tr>
+<td><code>00&lt;len&gt;&lt;chars&gt;</code></td>
+<td>Punycode, for non-ASCII names</td>
+</tr>
+<tr>
+<td><code>&lt;identifier&gt;oi</code>, <code>op</code>, <code>oP</code></td>
+<td>Infix, prefix, postfix operator: <code>2eeoi</code> is infix <code>==</code>, <code>1poi</code> is <code>+</code></td>
+</tr>
+<tr>
+<td><code>s</code>, <code>So</code></td>
+<td>Modules <code>Swift</code> and <code>__C</code>. <code>__C</code> holds every imported C, Objective-C or C++ type</td>
+</tr>
+</tbody>
+</table>
+<p>A word is a run of letters and digits inside an identifier. A new word starts after <code>_</code> and at an uppercase
+letter that follows a non-uppercase character. Words of two or more characters are lettered a, b, c in order
+of appearance, up to 26. In a <code>0...</code> identifier a lowercase letter names a word and more follows, and an
+uppercase letter names the last one. Literal text is <code>&lt;len&gt;&lt;chars&gt;</code>, and a final <code>0</code> ends the identifier when
+no literal text follows the last word. After <code>5Actor</code>, <code>02MyA0</code> reads <code>MyActor</code>.</p>
+<p>A name can carry a discriminator. <code>&lt;name&gt;L&lt;INDEX&gt;</code> is a declaration local to a function body and demangles as
+<code>bar #1</code>. <code>&lt;name&gt;&lt;file-identifier&gt;LL</code> is a file-private declaration, where the second identifier names the
+file. An <code>INDEX</code> is <code>_</code> for 0 and <code>&lt;N&gt;_</code> for N+1.</p>
+<h2 id="substitutions">Substitutions<a class="headerlink" href="#substitutions" title="Permanent link">&para;</a></h2>
+<p>A substitution refers back to something the name already spelled out. The reader appends each of these to a
+table as it appears: an identifier, a nominal type, a bound generic type, an <code>Sg</code> optional, an associated
+type, an opaque type. Standard-library abbreviations, tuples and function types do not enter the table.</p>
+<p><code>AA</code> to <code>AZ</code> are entries 0 to 25, and <code>A_</code>, <code>A0_</code>, <code>A1_</code> are entries 26, 27, 28. Several references can share
+one <code>A</code>: a lowercase letter means more follow and an uppercase letter is the last, so <code>AaeB</code> is entries 0, 4
+and 1. A count repeats a letter: <code>A3a2B</code> is entry 0 three times, then entry 1 twice.</p>
+<p>Common standard-library types have fixed abbreviations. A count repeats one, so <code>S2i</code> is <code>Si</code> <code>Si</code>. Three
+more fixed spellings are <code>yt</code> for <code>()</code>, <code>yp</code> for <code>Any</code> and <code>yXl</code> for <code>AnyObject</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Si</code></td>
+<td>Int</td>
+<td><code>SS</code></td>
+<td>String</td>
+<td><code>Sa</code></td>
+<td>Array</td>
+<td><code>SP</code></td>
+<td>UnsafePointer</td>
+</tr>
+<tr>
+<td><code>Su</code></td>
+<td>UInt</td>
+<td><code>Ss</code></td>
+<td>Substring</td>
+<td><code>SD</code></td>
+<td>Dictionary</td>
+<td><code>Sp</code></td>
+<td>UnsafeMutablePointer</td>
+</tr>
+<tr>
+<td><code>Sb</code></td>
+<td>Bool</td>
+<td><code>SJ</code></td>
+<td>Character</td>
+<td><code>Sh</code></td>
+<td>Set</td>
+<td><code>SV</code></td>
+<td>UnsafeRawPointer</td>
+</tr>
+<tr>
+<td><code>Sd</code></td>
+<td>Double</td>
+<td><code>Sq</code></td>
+<td>Optional</td>
+<td><code>Sn</code></td>
+<td>Range</td>
+<td><code>Sv</code></td>
+<td>UnsafeMutableRawPointer</td>
+</tr>
+<tr>
+<td><code>Sf</code></td>
+<td>Float</td>
+<td><code>SO</code></td>
+<td>ObjectIdentifier</td>
+<td><code>SN</code></td>
+<td>ClosedRange</td>
+<td><code>SR</code></td>
+<td>UnsafeBufferPointer</td>
+</tr>
+<tr>
+<td><code>SQ</code></td>
+<td>Equatable</td>
+<td><code>SH</code></td>
+<td>Hashable</td>
+<td><code>SL</code></td>
+<td>Comparable</td>
+<td><code>Sr</code></td>
+<td>UnsafeMutableBufferPointer</td>
+</tr>
+<tr>
+<td><code>ST</code></td>
+<td>Sequence</td>
+<td><code>Sl</code></td>
+<td>Collection</td>
+<td><code>ScT</code></td>
+<td>Task</td>
+<td><code>ScM</code></td>
+<td>MainActor</td>
+</tr>
+</tbody>
+</table>
+<h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Mangling</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;context&gt;&lt;name&gt;V</code></td>
+<td>Struct</td>
+<td><code>4main3FooV</code> is <code>main.Foo</code></td>
+</tr>
+<tr>
+<td><code>&lt;context&gt;&lt;name&gt;C</code></td>
+<td>Class</td>
+<td><code>So8NSObjectC</code> is <code>__C.NSObject</code></td>
+</tr>
+<tr>
+<td><code>&lt;context&gt;&lt;name&gt;O</code></td>
+<td>Enum</td>
+<td><code>s5NeverO</code> is <code>Swift.Never</code></td>
+</tr>
+<tr>
+<td><code>&lt;context&gt;&lt;name&gt;P</code></td>
+<td>Protocol</td>
+<td><code>4main1PP</code> is <code>main.P</code></td>
+</tr>
+<tr>
+<td><code>&lt;type&gt;y&lt;args&gt;G</code></td>
+<td>Bound generic</td>
+<td><code>SaySiG</code> is <code>[Int]</code>, <code>SDySSSiG</code> is <code>[String : Int]</code></td>
+</tr>
+<tr>
+<td><code>&lt;type&gt;Sg</code></td>
+<td>Optional, short for <code>&lt;type&gt;ySqG</code></td>
+<td><code>SSSg</code> is <code>String?</code></td>
+</tr>
+<tr>
+<td><code>&lt;e1&gt;_&lt;e2&gt;...t</code></td>
+<td>Tuple, with <code>_</code> after the first element</td>
+<td><code>Si_SSt</code> is <code>(Int, String)</code></td>
+</tr>
+<tr>
+<td><code>&lt;result&gt;&lt;params&gt;c</code></td>
+<td>Escaping function</td>
+<td><code>SiSS_Sdtc</code> is <code>(String, Double) -&gt; Int</code></td>
+</tr>
+<tr>
+<td><code>&lt;type&gt;m</code>, <code>Xp</code></td>
+<td>Metatype, existential metatype</td>
+<td><code>Sim</code> is <code>Int.Type</code>, <code>4main1P_pXp</code> is <code>main.P.Type</code></td>
+</tr>
+<tr>
+<td><code>&lt;proto&gt;_&lt;proto&gt;...p</code></td>
+<td>Existential or protocol composition</td>
+<td><code>4main1P_AA1Qp</code> is <code>main.P &amp; main.Q</code></td>
+</tr>
+<tr>
+<td><code>&lt;type&gt;Xw</code>, <code>Xo</code>, <code>Xu</code></td>
+<td><code>weak</code>, <code>unowned</code>, <code>unowned(unsafe)</code> reference</td>
+<td><code>SiSgXw</code></td>
+</tr>
+<tr>
+<td><code>x</code>, <code>q_</code>, <code>q0_</code></td>
+<td>Generic parameter 0, 1, 2 at depth 0</td>
+<td>Printed <code>A</code>, <code>B</code>, <code>C</code></td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;Qz</code></td>
+<td>Associated type of the first generic parameter</td>
+<td><code>7ElementQz</code> is <code>A.Element</code></td>
+</tr>
+<tr>
+<td><code>Bo</code>, <code>Bp</code>, <code>Bw</code>, <code>Bi&lt;N&gt;_</code></td>
+<td>Builtin native object, raw pointer, word, N-bit integer</td>
+<td><code>Bi64_</code></td>
+</tr>
+</tbody>
+</table>
+<p>The context of a nested type is its outer type: <code>4main5OuterV5InnerV</code> is <code>main.Outer.Inner</code>. A nested generic
+type has one argument list per level, outermost first and separated by <code>_</code>: <code>4main5OuterV5InnerVySi_SSG</code> is
+<code>main.Outer&lt;Int&gt;.Inner&lt;String&gt;</code>. Where the grammar expects a protocol, as in a conformance or a protocol
+list, the protocol has no <code>P</code>: <code>s5Error_p</code> is the existential <code>Swift.Error</code>.</p>
+<p>A function type puts the result first. The parameters are <code>y</code> for none, a bare type for one unlabeled
+parameter, and a tuple otherwise. A tuple element's label follows its type: <code>Si1x_SS1yt</code> is
+<code>(x: Int, y: String)</code>. A parameter takes a suffix for its convention: <code>z</code> is <code>inout</code>, <code>h</code> is <code>__shared</code>, <code>n</code>
+is <code>__owned</code> and <code>d</code> is variadic. Annotations follow the parameters in this order: <code>Ya</code> for <code>async</code>, <code>Yb</code> for
+<code>@Sendable</code>, <code>K</code> for <code>throws</code>, <code>&lt;type&gt;YK</code> for typed throws and <code>&lt;type&gt;Yc</code> for a global actor. The last
+operator gives the kind of function: <code>c</code> is escaping, <code>XE</code> is non-escaping, <code>XB</code> is <code>@convention(block)</code> and
+<code>XC</code> is <code>@convention(c)</code>.</p>
+<h2 id="entities">Entities<a class="headerlink" href="#entities" title="Permanent link">&para;</a></h2>
+<p>An entity is a declaration: a context, then a name and type, then an operator that says what it is. The
+context is a module, a type, another function, or an extension.</p>
+<table>
+<thead>
+<tr>
+<th>Mangling after the context</th>
+<th>Entity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;name&gt;&lt;labels&gt;&lt;result&gt;&lt;params&gt;&lt;annotations&gt;&lt;generic-signature&gt;F</code></td>
+<td>Function or method</td>
+</tr>
+<tr>
+<td><code>&lt;labels&gt;&lt;function-type&gt;fC</code>, <code>fc</code></td>
+<td>Allocating initializer, initializer of existing storage</td>
+</tr>
+<tr>
+<td><code>fD</code>, <code>fd</code></td>
+<td>Deallocating deinitializer, deinitializer</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;&lt;type&gt;v&lt;accessor&gt;</code></td>
+<td>Variable or property</td>
+</tr>
+<tr>
+<td><code>&lt;labels&gt;&lt;type&gt;i&lt;accessor&gt;</code></td>
+<td>Subscript</td>
+</tr>
+<tr>
+<td><code>&lt;function-type&gt;fU&lt;INDEX&gt;</code>, <code>fu&lt;INDEX&gt;</code></td>
+<td>Explicit closure, implicit closure</td>
+</tr>
+<tr>
+<td><code>Z</code> after any of these</td>
+<td><code>static</code> or <code>class</code> member</td>
+</tr>
+</tbody>
+</table>
+<p>The label list is empty when the function has no parameters and <code>y</code> when it has parameters and none is
+labeled. Otherwise it has one item per parameter: an identifier, or <code>_</code> for an unlabeled parameter. The
+accessor letters are <code>g</code> for the getter, <code>s</code> for the setter, <code>M</code> and <code>r</code> for the <code>_modify</code> and <code>_read</code>
+coroutines, <code>w</code> and <code>W</code> for <code>willSet</code> and <code>didSet</code>, <code>lu</code> and <code>au</code> for the unsafe and unsafe mutable
+addressors, and <code>i</code> for an <code>init</code> accessor. <code>p</code> is the storage itself, not an accessor.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kd">class</span><span class="w"> </span><span class="nc">Counter</span><span class="w"> </span><span class="p">{</span><span class="w">                                    </span><span class="c1">// in module probe</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nv">count</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="kd">func</span><span class="w"> </span><span class="nf">mayThrow</span><span class="p">(</span><span class="kc">_</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="nb">Int</span><span class="p">)</span><span class="w"> </span><span class="kr">throws</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Int</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$s5probe7CounterCACycfC             probe.Counter.__allocating_init() -&gt; probe.Counter
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>$s5probe7CounterCACycfc             probe.Counter.init() -&gt; probe.Counter
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>$s5probe7CounterC5countSivg         probe.Counter.count.getter : Swift.Int
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>$s5probe7CounterC5countSivgTj       dispatch thunk of probe.Counter.count.getter : Swift.Int
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>$s5probe7CounterC8mayThrowyS2iKF    probe.Counter.mayThrow(Swift.Int) throws -&gt; Swift.Int
+</code></pre></div>
+<p>In the initializers <code>AC</code> is substitution 2, <code>probe.Counter</code>, the result type. <code>y</code> means no parameters and
+<code>c</code> closes the function type. The demangler prints <code>fC</code> as <code>__allocating_init</code> when the context is a class and
+as <code>init</code> otherwise. In <code>mayThrow</code>, <code>S2i</code> is the result <code>Int</code>, then the single unlabeled parameter <code>Int</code>.</p>
+<p>A global variable is a variable whose context is a module: <code>$s4main1xSivp</code>. Its mutable addressor,
+<code>$s4main1xSivau</code>, is the function that accesses it. <code>WZ</code> and <code>Wz</code> name its one-time initialization function
+and token. A member of an extension declared in another module has the context <code>&lt;extended-type&gt;&lt;module&gt;E</code>,
+as in <code>$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF</code>. A constrained extension adds its generic
+signature before the <code>E</code>.</p>
+<h2 id="generic-signatures">Generic signatures<a class="headerlink" href="#generic-signatures" title="Permanent link">&para;</a></h2>
+<p>A generic signature sits just before <code>F</code> in a function and before <code>E</code> in an extension. It lists the
+requirements and ends with <code>l</code>. <code>$s5probe8describeySSxlF</code> is <code>probe.describe&lt;A&gt;(A) -&gt; Swift.String</code>: one
+parameter, no requirements. With more than one parameter the count precedes the <code>l</code>: <code>r0_l</code> is <code>&lt;A, B&gt;</code>.
+Inside a requirement the parameter is <code>z</code> for the first, <code>_</code> for the second, <code>0_</code> for the third and <code>d__</code> for
+the first at depth 1.</p>
+<table>
+<thead>
+<tr>
+<th>Mangling</th>
+<th>Requirement</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;proto&gt;R&lt;param&gt;</code></td>
+<td>Conformance</td>
+<td><code>STRz</code> is <code>A: Sequence</code>, <code>SHR_</code> is <code>B: Hashable</code></td>
+</tr>
+<tr>
+<td><code>&lt;type&gt;Rs&lt;param&gt;</code></td>
+<td>Same type</td>
+<td><code>SiRsz</code> is <code>A == Int</code></td>
+</tr>
+<tr>
+<td><code>&lt;type&gt;&lt;assoc&gt;Rt&lt;param&gt;</code></td>
+<td>Same type on an associated type</td>
+<td><code>Si7ElementRtz</code> is <code>A.Element == Int</code></td>
+</tr>
+<tr>
+<td><code>Rl&lt;param&gt;&lt;layout&gt;</code></td>
+<td>Layout</td>
+<td><code>RlzC</code> is <code>A: AnyObject</code></td>
+</tr>
+<tr>
+<td><code>Ri&lt;INDEX&gt;&lt;param&gt;</code></td>
+<td>Inverse</td>
+<td><code>Ri_z</code> is <code>A: ~Copyable</code>, <code>Ri0_z</code> is <code>A: ~Escapable</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="symbol-suffixes">Symbol suffixes<a class="headerlink" href="#symbol-suffixes" title="Permanent link">&para;</a></h2>
+<p>A suffix operator turns a type, a conformance or an entity into the name of a compiler-generated symbol.
+Accessors, functions and thunks are code. Metadata, descriptors, tables, cache variables and offsets are data.</p>
+<table>
+<thead>
+<tr>
+<th>Suffix</th>
+<th>After</th>
+<th>Symbol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>N</code>, <code>Mf</code></td>
+<td>Type</td>
+<td>Type metadata at its address point, full type metadata from its start</td>
+</tr>
+<tr>
+<td><code>Ma</code></td>
+<td>Type</td>
+<td>Type metadata accessor</td>
+</tr>
+<tr>
+<td><code>Mn</code>, <code>Mp</code></td>
+<td>Type, protocol</td>
+<td>Nominal type descriptor, protocol descriptor</td>
+</tr>
+<tr>
+<td><code>Md</code>, <code>MD</code></td>
+<td>Type</td>
+<td>Demangling cache variable for the type's metadata. <code>MD</code> is the older spelling</td>
+</tr>
+<tr>
+<td><code>MF</code></td>
+<td>Type</td>
+<td>Reflection field descriptor</td>
+</tr>
+<tr>
+<td><code>WV</code>, <code>w&lt;kk&gt;</code></td>
+<td>Type</td>
+<td>Value witness table, one value witness function (<code>wxx</code> is destroy)</td>
+</tr>
+<tr>
+<td><code>Mc</code>, <code>WP</code></td>
+<td>Conformance</td>
+<td>Protocol conformance descriptor, protocol witness table</td>
+</tr>
+<tr>
+<td><code>Wvd</code></td>
+<td>Property (<code>...vp</code>)</td>
+<td>Field offset variable</td>
+</tr>
+<tr>
+<td><code>Tj</code>, <code>Tq</code></td>
+<td>Method</td>
+<td>Dispatch thunk, method descriptor</td>
+</tr>
+<tr>
+<td><code>TW</code></td>
+<td>Conformance and requirement</td>
+<td>Protocol witness thunk</td>
+</tr>
+<tr>
+<td><code>To</code>, <code>TO</code>, <code>TA</code></td>
+<td>Function</td>
+<td><code>@objc</code> thunk, <code>@nonobjc</code> thunk, partial application forwarder</td>
+</tr>
+<tr>
+<td><code>TQ&lt;INDEX&gt;</code>, <code>TY&lt;INDEX&gt;</code></td>
+<td>Async function</td>
+<td>Await resume partial function, suspend resume partial function</td>
+</tr>
+<tr>
+<td><code>Tu</code></td>
+<td>Async function</td>
+<td>Async function pointer: 32-bit relative function pointer, 32-bit context size</td>
+</tr>
+<tr>
+<td><code>Tg&lt;pass&gt;</code>, <code>Tf&lt;pass&gt;</code></td>
+<td>Function</td>
+<td>Generic and function-signature specialization, usually <code>Tg5</code>, <code>Tf4</code></td>
+</tr>
+</tbody>
+</table>
+<p>A conformance is mangled as the type, the protocol, then the module that declares the conformance.
+<code>$sSiSHsWP</code> is <code>protocol witness table for Swift.Int : Swift.Hashable in Swift</code>. The entity inside a <code>TW</code>
+name is the protocol's requirement, not the conforming type's method. Suffixes stack and apply from right to
+left: <code>...FTWTQ0_</code> is the await resume partial function of a protocol witness thunk.</p>
+<p>Some generated functions do not use the Swift calling convention: the metadata accessor <code>Ma</code>, the value
+witness functions, the <code>@objc</code> thunk <code>To</code>, and the witness table accessors and instantiation function <code>Wl</code>,
+<code>WT</code>, <code>Wb</code> and <code>WI</code>.</p>
+<h2 id="type-names-stored-in-metadata">Type names stored in metadata<a class="headerlink" href="#type-names-stored-in-metadata" title="Permanent link">&para;</a></h2>
+<p>Field descriptors, generic-argument lists and other metadata records store mangled type names. Such a name
+has no <code>$s</code> prefix and denotes exactly one type: <code>SiSg</code>, <code>SaySSG</code>, <code>4main3BoxVySiG</code>. In place of a
+declaration it can hold a symbolic reference: one control byte followed by raw bytes, which can contain NUL.</p>
+<table>
+<thead>
+<tr>
+<th>Control byte</th>
+<th>Payload</th>
+<th>Refers to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x01</code></td>
+<td>32-bit relative offset</td>
+<td>A context descriptor: a nominal type, a protocol or an opaque type</td>
+</tr>
+<tr>
+<td><code>0x02</code></td>
+<td>32-bit relative offset</td>
+<td>A pointer to a context descriptor</td>
+</tr>
+<tr>
+<td><code>0x09</code></td>
+<td>32-bit relative offset</td>
+<td>A metadata access function. The runtime calls it to get the type</td>
+</tr>
+<tr>
+<td><code>0x0A</code>, <code>0x0B</code></td>
+<td>32-bit relative offset</td>
+<td>An extended existential type shape</td>
+</tr>
+<tr>
+<td><code>0x0C</code></td>
+<td>32-bit relative offset</td>
+<td>An Objective-C protocol</td>
+</tr>
+<tr>
+<td><code>0xFF</code></td>
+<td>None</td>
+<td>Padding. Skip it</td>
+</tr>
+</tbody>
+</table>
+<p>The offset is relative to the offset field itself, one byte past the control byte. The target is that address
+plus the signed little-endian offset. For <code>0x02</code>, load a pointer from the target and strip its signature on
+arm64e. The descriptor's kind says what the reference denotes.</p>
+<p><code>strlen</code> does not find the end of such a string. Scan it: after a byte from <code>0x01</code> to <code>0x17</code> skip 4 bytes,
+after a byte from <code>0x18</code> to <code>0x1F</code> skip 8 bytes, and stop at the first NUL elsewhere. A symbolic reference to
+a type takes a slot in the substitution table.</p>
+<h2 id="looking-up-metadata-by-name">Looking up metadata by name<a class="headerlink" href="#looking-up-metadata-by-name" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">const</span><span class="w"> </span><span class="n">Metadata</span><span class="w"> </span><span class="o">*</span><span class="nf">swift_getTypeByMangledNameInContext</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">length</span><span class="p">,</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">contextDescriptor</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="o">*</span><span class="n">genericArgs</span><span class="p">);</span>
+</code></pre></div>
+<p>The runtime turns a prefix-less type name into a metadata pointer. Generic parameters in the name, such as
+<code>x</code> and <code>q_</code>, resolve through the context descriptor and the generic arguments. Pass null for both when the
+name has no generic parameters. The function returns null when the name does not parse. It also accepts
+<code>Module.ClassName</code>, with exactly one dot, and looks that up as a class.</p>
+<p>The function uses the Swift calling convention. Its arguments are all integers and pointers, so on arm64 a
+call set up as a C call works. The runtime resolves a symbolic reference relative to where its bytes sit, so
+pass a name that contains one by its original address, not as a copy.</p>
+<p><code>swift_getTypeByMangledNameInContext2</code> is the same function with a signed context descriptor pointer.
+<code>swift_stdlib_getTypeByMangledNameUntrusted(name, length)</code> backs <code>Swift._typeByName(_:)</code>, rejects any name
+with a byte from <code>0x01</code> to <code>0x1F</code>, and is not exported from libswiftCore.</p>
+<h2 id="demangling">Demangling<a class="headerlink" href="#demangling" title="Permanent link">&para;</a></h2>
+<p><code>swift-demangle</code> prints <code>name ---&gt; demangled</code> for each name on its command line. With no names it filters
+standard input and replaces every mangled name it finds. <code>-simplified</code> drops module names and argument types,
+as in <code>scale(_:by:)</code>. <code>-type</code> reads the input as a prefix-less type name. <code>-expand</code> also prints the node
+tree. <code>-classify</code> marks thunks and functions that do not use the Swift calling convention.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="nf">swift_demangle</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">mangledName</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">mangledNameLength</span><span class="p">,</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">                     </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">outputBuffer</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="o">*</span><span class="n">outputBufferSize</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">flags</span><span class="p">);</span>
+</code></pre></div>
+<p>libswiftCore exports <code>swift_demangle</code> with the C calling convention. Pass 0 for <code>flags</code>: any other value is a
+fatal error in the process. With a null <code>outputBuffer</code> the function returns a string the caller frees with
+<code>free</code>. It accepts whole symbols only, not bare type names such as <code>Si</code>. It returns null when the name is not
+a Swift symbol, and it tests that on <code>mangledName</code> as a NUL-terminated string whatever the length argument
+says. When the prefix is right and the rest does not parse, it returns the input unchanged. A demangler older
+than the compiler that produced a name does not know newer operators and fails in that way.</p>
+<h2 id="what-a-name-does-not-say">What a name does not say<a class="headerlink" href="#what-a-name-does-not-say" title="Permanent link">&para;</a></h2>
+<p>A method's signature has no <code>self</code>. A method is a function whose context is a type, and <code>Z</code> marks it as
+<code>static</code> or <code>class</code> without saying which. Nothing marks a method as <code>mutating</code>. A member of an unconstrained
+extension in the type's own module is usually mangled as if the type declared it. An imported C or
+Objective-C type is in module <code>__C</code> whatever its real Clang module. A file-private declaration has a
+discriminator only when its context does not already make it unique.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<p>Files of <a href="https://github.com/swiftlang/swift">swiftlang/swift</a> at commit <a href="https://github.com/swiftlang/swift/tree/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce"><code>1aedbbc2f0f2</code></a>:</p>
+<ul>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/docs/ABI/Mangling.rst"><code>docs/ABI/Mangling.rst</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/lib/Demangling/Demangler.cpp"><code>lib/Demangling/Demangler.cpp</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/lib/Demangling/NodePrinter.cpp"><code>lib/Demangling/NodePrinter.cpp</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/lib/Demangling/Context.cpp"><code>lib/Demangling/Context.cpp</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/lib/AST/ASTMangler.cpp"><code>lib/AST/ASTMangler.cpp</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/include/swift/Demangling/StandardTypesMangling.def"><code>include/swift/Demangling/StandardTypesMangling.def</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/stdlib/public/runtime/MetadataLookup.cpp"><code>stdlib/public/runtime/MetadataLookup.cpp</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/stdlib/public/runtime/Demangle.cpp"><code>stdlib/public/runtime/Demangle.cpp</code></a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../calling-convention/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Calling convention">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Calling convention
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../metadata/" class="md-footer__link md-footer__link--next" aria-label="Next: Metadata">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Metadata
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Licensed under the project LICENSE
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

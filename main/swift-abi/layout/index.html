@@ -1,0 +1,2156 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+      
+      
+      
+        <link rel="canonical" href="https://doronz88.github.io/hilda/latest/swift-abi/layout/">
+      
+      
+        <link rel="prev" href="../metadata/">
+      
+      
+        <link rel="next" href="../resilience-dispatch-concurrency/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Layout - Hilda</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"IBM Plex Sans";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/hilda.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Layout - Hilda">
+  <meta property="og:description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+  <meta property="og:image" content="https://doronz88.github.io/hilda/latest/assets/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:url" content="https://doronz88.github.io/hilda/latest/swift-abi/layout/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Layout - Hilda">
+  <meta name="twitter:description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+  <meta name="twitter:image" content="https://doronz88.github.io/hilda/latest/assets/social-card.png">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#memory-layout-of-swift-values" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release.
+  <a href="../../.."><strong>Go to the latest release.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Hilda" class="md-header__button md-logo" aria-label="Hilda" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Hilda
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Layout
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/doronz88/hilda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    doronz88/hilda
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../hilda-modes-of-operation/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Hilda" class="md-nav__button md-logo" aria-label="Hilda" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    Hilda
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/doronz88/hilda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    doronz88/hilda
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-modes-of-operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modes of operation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-symbols/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Symbols
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-objective-c-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Objective-C support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-method-set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Method set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-shortcuts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shortcuts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-snippets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Snippets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Swift
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-swift-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_8_2" id="__nav_3_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift ABI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_8_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Swift ABI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calling-convention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calling convention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mangling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mangling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layout
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#size-stride-and-alignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Size, stride and alignment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structs-and-tuples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structs and tuples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scalar-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scalar types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-instances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class instances
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enums
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-an-enums-case-at-run-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading an enum's case at run time
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#string" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        String
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#array-dictionary-and-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Array, Dictionary and Set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#existential-containers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Existential containers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#function-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Function values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weak-and-unowned-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weak and unowned references
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#copying-and-destroying-a-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copying and destroying a value
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../resilience-dispatch-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resilience, dispatch, concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HildaClient
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/symbols/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Symbols & Objective-C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/breakpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Breakpoints & watchpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/swift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exceptions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#size-stride-and-alignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Size, stride and alignment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structs-and-tuples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structs and tuples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scalar-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scalar types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-instances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class instances
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enums
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-an-enums-case-at-run-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading an enum's case at run time
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#string" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        String
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#array-dictionary-and-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Array, Dictionary and Set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#existential-containers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Existential containers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#function-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Function values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weak-and-unowned-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weak and unowned references
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#copying-and-destroying-a-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copying and destroying a value
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/doronz88/hilda/edit/main/docs/swift-abi/layout.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="memory-layout-of-swift-values">Memory layout of Swift values<a class="headerlink" href="#memory-layout-of-swift-values" title="Permanent link">&para;</a></h1>
+<p>This page describes how Swift values are laid out in memory on 64-bit arm64 Apple platforms: structs and
+tuples, class instances, enums, <code>String</code> and the collections, existential containers, function values and
+weak references. A word is 8 bytes. Offsets are hexadecimal and sizes are decimal. The layouts are those of
+the Swift main branch at the commit listed under Sources, and the runtime on a given device can be older.</p>
+<h2 id="size-stride-and-alignment">Size, stride and alignment<a class="headerlink" href="#size-stride-and-alignment" title="Permanent link">&para;</a></h2>
+<p>Every type has a size, an alignment and a stride. The size is the number of bytes a value occupies. The
+alignment is a power of two. The stride is the size rounded up to the alignment, and is at least 1 even for
+a type of size 0. Array elements are spaced by the stride. Fields inside a struct are packed by size.</p>
+<p>At run time the numbers are in the type's value witness table, whose address is in the word before the
+type metadata. The size is at <code>+0x40</code>, the stride at <code>+0x48</code> and a 32-bit flags word at <code>+0x50</code>. The low
+byte of the flags is the alignment minus one. <a href="../metadata/">Metadata</a> describes the rest of the table.</p>
+<h2 id="structs-and-tuples">Structs and tuples<a class="headerlink" href="#structs-and-tuples" title="Permanent link">&para;</a></h2>
+<p>A struct stores its properties in declaration order, and a tuple stores its elements in order. Both use
+the same algorithm.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>size = 0
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>align = 1
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>for field in fields:
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    size = roundUp(size, field.align)
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    field.offset = size
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    size += field.size
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    align = max(align, field.align)
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>stride = max(1, roundUp(size, align))
+</code></pre></div>
+<p>Swift differs from C in one way: the size is not rounded up to the alignment. An enclosing aggregate can
+therefore place its next field in what C leaves as tail padding of an inner struct.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kd">struct</span><span class="w"> </span><span class="nc">S</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">a</span><span class="p">:</span><span class="w"> </span><span class="nb">Int</span><span class="p">;</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">b</span><span class="p">:</span><span class="w"> </span><span class="nb">UInt8</span><span class="w"> </span><span class="p">}</span><span class="w">               </span><span class="c1">// a at 0, b at 8: size 9, stride 16</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kd">struct</span><span class="w"> </span><span class="nc">S2</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">x</span><span class="p">:</span><span class="w"> </span><span class="nb">UInt8</span><span class="p">;</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">s</span><span class="p">:</span><span class="w"> </span><span class="n">S</span><span class="p">;</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">y</span><span class="p">:</span><span class="w"> </span><span class="nb">UInt8</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// x at 0, s at 8, y at 17: size 18</span>
+</code></pre></div>
+<h2 id="scalar-types">Scalar types<a class="headerlink" href="#scalar-types" title="Permanent link">&para;</a></h2>
+<p>The standard library's scalar types are structs with a single field, so each has the layout of the machine
+value it wraps. <code>Int</code>, <code>UInt</code> and <code>Double</code> are 8 bytes, aligned to 8. The sized integers and <code>Float</code> have
+their width as size and alignment. <code>Bool</code> is one byte that holds 0 or 1. <code>UnsafePointer&lt;T&gt;</code> and the other
+unsafe pointer types are 8 bytes and hold an address that is never null.</p>
+<h2 id="class-instances">Class instances<a class="headerlink" href="#class-instances" title="Permanent link">&para;</a></h2>
+<p>A class reference is one word, a pointer to a heap object. The object starts with a 16-byte header.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>+0x00  metadata pointer (the ObjC isa)
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>+0x08  reference counts
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>+0x10  stored properties
+</code></pre></div>
+<p>The stored properties of a root class start at <code>+0x10</code>. Each subclass adds its properties after those of
+its superclass, laid out by the struct algorithm. A class that derives from an ObjC class, such as
+<code>class Foo: NSObject</code>, has no Swift reference count word. Its header is the isa alone, the ObjC runtime
+counts its references, and its stored properties start at the instance size of the ObjC superclass (8 for
+<code>NSObject</code>).</p>
+<p>Read the class as <code>*(uintptr_t *)object &amp; swift_isaMask</code>, where <code>swift_isaMask</code> is a variable the runtime
+exports. On arm64e the metadata pointer is signed.</p>
+<p>Property offsets come from metadata. A class with a fixed layout has one global variable per property
+that holds its offset, with a mangled name that ends in <code>Wvd</code>. Any other class keeps a field offset vector
+in its class metadata. In both cases <code>swift_reflectionMirror_recursiveChildOffset(type, index)</code> returns it.</p>
+<p>The reference count word holds the strong count minus one in bits 33-62 and the unowned count in bits
+1-31. When the low 32 bits are all ones the object is immortal, and retain and release do nothing to it.
+Test only those bits, because the upper bits of the immortal pattern differ between runtime versions. When
+bit 63 is set on an object that is not immortal, the counts are in a side table, which the runtime creates
+with the first weak reference to the object. <code>swift_retainCount(object)</code> is a C function that returns the
+strong count in every case.</p>
+<h2 id="enums">Enums<a class="headerlink" href="#enums" title="Permanent link">&para;</a></h2>
+<p>An enum whose cases have no payloads stores a tag, and its cases are numbered from 0 in declaration order.
+The tag is 1 byte for up to 256 cases, 2 bytes for up to 65536, and 4 bytes beyond that. The raw values of
+<code>enum E: Int</code> are not stored. An enum with a single case has the layout of that case's payload.</p>
+<p>A single-payload enum has one case with a payload and any number without. It uses the payload's extra
+inhabitants, which are bit patterns that are not valid values of the payload type. When the payload type
+has enough of them, the enum has the size of the payload, and the cases without payloads take the extra
+inhabitants in ascending order. Otherwise a tag follows the payload: 0 for the payload case and 1 or more
+for the others, whose index is then in the payload bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Payload type</th>
+<th>Extra inhabitants</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Class reference, <code>AnyObject</code>, <code>any Error</code></td>
+<td>Values below <code>0x1_0000_0000</code>, from 0 up</td>
+</tr>
+<tr>
+<td><code>String</code>, <code>Array</code>, <code>Dictionary</code>, <code>Set</code></td>
+<td>The same, in the word that holds the storage object</td>
+</tr>
+<tr>
+<td><code>Any</code>, <code>any P</code>, function value</td>
+<td>The same, in the metadata word at <code>+0x18</code> or the function pointer word</td>
+</tr>
+<tr>
+<td><code>UnsafePointer</code> family</td>
+<td>0 only</td>
+</tr>
+<tr>
+<td><code>Bool</code></td>
+<td>2 to 255</td>
+</tr>
+<tr>
+<td>Enum without payloads</td>
+<td>Values from the case count up that fit the tag</td>
+</tr>
+<tr>
+<td>Integer and floating-point types</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Struct, tuple</td>
+<td>Those of the field that has the most</td>
+</tr>
+</tbody>
+</table>
+<p><code>Optional</code> is a single-payload enum with <code>some</code> as the payload case, so a pointer and an integer give the
+two layouts.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kd">let</span><span class="w"> </span><span class="nv">p</span><span class="p">:</span><span class="w"> </span><span class="n">UnsafeRawPointer</span><span class="p">?</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">nil</span><span class="w">   </span><span class="c1">// 8 bytes: 0</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kd">let</span><span class="w"> </span><span class="nv">n</span><span class="p">:</span><span class="w"> </span><span class="nb">Int</span><span class="p">?</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">nil</span><span class="w">                </span><span class="c1">// 9 bytes: payload 0, then tag byte 1. The tag is 0 for a value.</span>
+</code></pre></div>
+<p>A multi-payload enum has a payload area the size of its largest payload. The tag goes into the spare bits
+that all the payloads have in common when there are enough of them. Otherwise tag bytes follow the payload
+area. A reference to a Swift class has the spare bits <code>0xF000_0000_0000_0007</code>. A reference that can be an
+ObjC object has none, because it can be a tagged pointer. Clear the spare bits of a payload before using it
+as a pointer. An enum with a generic payload, or with one from another module, never uses spare bits. This
+page does not say which tag bit goes to which spare bit.</p>
+<p>The payload of an <code>indirect</code> case is one strong pointer to a box. <code>swift_projectBox(box)</code> returns the
+address of the value inside it.</p>
+<h2 id="reading-an-enums-case-at-run-time">Reading an enum's case at run time<a class="headerlink" href="#reading-an-enums-case-at-run-time" title="Permanent link">&para;</a></h2>
+<p>Given the address of an enum value and its type metadata, the runtime decodes the case for every layout
+above. The value witness table of an enum has the entry <code>getEnumTag(value, metadata)</code> at <code>+0x58</code>. It
+returns the case index: payload cases first, in declaration order, then the cases without payloads. For
+<code>Optional&lt;T&gt;</code>, call <code>getEnumTagSinglePayload(value, 1, T)</code> at <code>+0x30</code> in the value witness table of <code>T</code>.
+It returns 0 for <code>some</code> and 1 for <code>none</code>. On arm64e these function pointers are signed.
+<code>swift_EnumCaseName(value, metadata)</code> returns the name of the case as a C string, or null.</p>
+<h2 id="string">String<a class="headerlink" href="#string" title="Permanent link">&para;</a></h2>
+<p>A <code>String</code> is two words, and is passed and returned in two consecutive integer registers. Word 0 holds a
+count and flags. The top four bits of word 1 give the form of the string, and the rest is an address.</p>
+<table>
+<thead>
+<tr>
+<th>Top four bits of word 1</th>
+<th>Form</th>
+<th>Where the UTF-8 is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0xE</code>, <code>0xA</code></td>
+<td>Small, ASCII or not</td>
+<td>In the 16 bytes of the value</td>
+</tr>
+<tr>
+<td><code>0x8</code></td>
+<td>Literal</td>
+<td>In the constant data of the binary, at address + 32</td>
+</tr>
+<tr>
+<td><code>0x0</code></td>
+<td>Native or shared storage object</td>
+<td>In the object at address + 32, or at the pointer stored at address + <code>0x10</code></td>
+</tr>
+<tr>
+<td><code>0xC</code></td>
+<td>Constant <code>CFString</code></td>
+<td>At the pointer stored at address + <code>0x10</code></td>
+</tr>
+<tr>
+<td><code>0x4</code>, <code>0x5</code></td>
+<td>Bridged <code>NSString</code></td>
+<td>Owned by the <code>NSString</code></td>
+</tr>
+</tbody>
+</table>
+<p>A small string holds up to 15 bytes of UTF-8 in bytes 0 to 14 of the value, in memory order. Byte 15 holds
+the form and the count. <code>"abc"</code> is the words <code>0x0000_0000_0063_6261</code> and <code>0xE300_0000_0000_0000</code>.</p>
+<p>In every other form the low 48 bits of word 0 are the count in UTF-8 code units. Bit 60 of word 0 says the
+bytes are tail allocated: they start 32 bytes after the address and end with a NUL. That holds for native
+storage, whose object has a 32-byte header, and for a literal, whose address is biased by 32 to match. In
+form <code>0x5</code> the count is in UTF-16 units. An older runtime may not have the <code>0xC</code> form.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>w0 = u64(addr)
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>w1 = u64(addr + 8)
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>if w1 &amp; 0x2000_0000_0000_0000:             # small
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    return bytes(addr, (w1 &gt;&gt; 56) &amp; 0xF)
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>count = w0 &amp; 0x0000_FFFF_FFFF_FFFF
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>ptr = w1 &amp; 0x0FFF_FFFF_FFFF_FFFF
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>if w0 &amp; 0x1000_0000_0000_0000:             # tail allocated
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    return bytes(ptr + 32, count)
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>if w1 &gt;&gt; 60 in (0x0, 0xC):
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    return bytes(u64(ptr + 0x10), count)
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>return objc_call(ptr, "UTF8String")
+</code></pre></div>
+<p>To avoid decoding, call the getter of <code>String.utf8CString</code>, <code>$sSS11utf8CStrings15ContiguousArrayVys4Int8VGvg</code>.
+It takes the string in <code>x0</code> and <code>x1</code> and returns an array buffer in <code>x0</code>, for every form of string. The
+bytes are at <code>+0x20</code> and end with a NUL. The caller owns the buffer and frees it with <code>swift_release</code>.</p>
+<h2 id="array-dictionary-and-set">Array, Dictionary and Set<a class="headerlink" href="#array-dictionary-and-set" title="Permanent link">&para;</a></h2>
+<p>Each of the three is one word that points to a heap buffer. The buffer is a Swift object, unless the
+collection came from ObjC and still wraps an <code>NSArray</code>, <code>NSDictionary</code> or <code>NSSet</code>. That can only happen
+when the element, key or value type is a class or an <code>@objc</code> protocol type. Bit 62 of the word is then
+set, and clearing the bits <code>0x7000_0000_0000_0007</code> gives the object. Otherwise the buffer is at
+<code>word &amp; 0x0FFF_FFFF_FFFF_FFF8</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>+0x00  object header
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+0x10  count
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>+0x18  capacity and flags (capacity = value &gt;&gt; 1)
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+0x20  elements
+</code></pre></div>
+<p>This is the buffer of an array. Element <code>i</code> is at <code>buffer + 0x20 + i * stride</code>. An empty array usually
+points to the shared object <code>_swiftEmptyArrayStorage</code>, whose count is 0.</p>
+<p>The buffer of a dictionary or a set is a hash table with its count at <code>+0x10</code>. Finding the entries means
+reading an occupancy bitmap and the key and value arrays, with the strides of both types. Bridge the
+collection to ObjC instead: <code>_bridgeAnythingToObjectiveC</code>, <code>$ss27_bridgeAnythingToObjectiveCyyXlxlF</code>, takes
+the address of a value in <code>x0</code> and its type metadata in <code>x1</code>. It borrows the value and returns an owned
+<code>NSDictionary</code>, <code>NSSet</code> or <code>NSArray</code>.</p>
+<h2 id="optional">Optional<a class="headerlink" href="#optional" title="Permanent link">&para;</a></h2>
+<p><code>nil</code> is the first extra inhabitant of the wrapped type, or a tag byte when the type has none.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Size</th>
+<th><code>nil</code> is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C?</code> for a class <code>C</code>, <code>AnyObject?</code>, <code>UnsafeRawPointer?</code></td>
+<td>8</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>Int?</code>, <code>Double?</code></td>
+<td>9</td>
+<td>Tag byte 1 at <code>+0x08</code></td>
+</tr>
+<tr>
+<td><code>Bool?</code></td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>String?</code></td>
+<td>16</td>
+<td>Word 1 is 0</td>
+</tr>
+<tr>
+<td><code>[T]?</code>, <code>[K: V]?</code>, <code>Set&lt;E&gt;?</code></td>
+<td>8</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>Any?</code>, <code>(any P)?</code></td>
+<td>32, 40</td>
+<td>The metadata word at <code>+0x18</code> is 0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="existential-containers">Existential containers<a class="headerlink" href="#existential-containers" title="Permanent link">&para;</a></h2>
+<p>A value of type <code>Any</code> or of a protocol type is a container that holds the value and its type. <code>Any</code> is 32
+bytes, <code>any P</code> is 40 and <code>any P &amp; Q</code> is 48. <code>Sendable</code>, <code>AnyObject</code> and ObjC protocols add no witness table.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>+0x00  value buffer, three words
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>+0x18  type metadata of the stored value
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>+0x20  witness tables, one per protocol
+</code></pre></div>
+<p>The value is stored in the buffer when its size is at most 24, its alignment is at most 8 and its type is
+bitwise takable. A class reference qualifies, so the first word is then the reference. Otherwise the first
+word is a strong reference to a heap box, and the value is in the box at <code>(16 + mask) &amp; ~mask</code>, where
+<code>mask</code> is the alignment mask. Bit <code>0x0002_0000</code> of the flags in the value witness table is set when the
+value is boxed. Copies of the container share the box.</p>
+<p>A class-constrained existential, such as <code>any P &amp; AnyObject</code>, is the reference followed by the witness
+tables, so 16 bytes for one protocol. It has no metadata word. <code>swift_getObjectType(object)</code> returns the
+type. <code>AnyObject</code> and an <code>@objc</code> protocol type have no witness table and are one word.</p>
+<p><code>any Error</code> is one word, a strong pointer to an error box. The box is an <code>NSError</code> object of the class
+<code>__SwiftNativeNSError</code>, and the ObjC runtime counts its references. The type metadata of the value is at
+<code>+0x28</code>, the witness table for its conformance to <code>Error</code> at <code>+0x30</code>, and the value at <code>+0x48</code> rounded up
+to its alignment. The pointer can also be an ordinary <code>NSError</code> of another class. Such an object has none
+of these fields, and the object itself is the value. <code>swift_getErrorValue</code> handles both. Its <code>scratch</code>
+argument is one word of storage that the function can use to hold the value.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">struct</span><span class="w"> </span><span class="nc">ErrorValueResult</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">value</span><span class="p">;</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">type</span><span class="p">;</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">errorConformance</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kt">void</span><span class="w"> </span><span class="nf">swift_getErrorValue</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">error</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">scratch</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">ErrorValueResult</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">);</span>
+</code></pre></div>
+<h2 id="function-values">Function values<a class="headerlink" href="#function-values" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Swift type</th>
+<th>Stored as</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(A) -&gt; B</code></td>
+<td>Function pointer, then a strong reference to a context object or null</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Non-escaping closure parameter</td>
+<td>Function pointer, then a context pointer that is not owned</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>@convention(c)</code></td>
+<td>C function pointer</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>@convention(block)</code></td>
+<td>Pointer to an ObjC block</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Call the function pointer with the Swift calling convention and the context in <code>x20</code> (see
+<a href="../calling-convention/">Calling convention</a>). A null context means the function needs none. On arm64e the
+function pointer is signed. A context is a heap object: the 16-byte header, then the captured values laid
+out as a struct. A captured <code>var</code> is a pointer to a box. The context of a non-escaping closure can be on
+the caller's stack, so never retain it or keep it.</p>
+<h2 id="weak-and-unowned-references">Weak and unowned references<a class="headerlink" href="#weak-and-unowned-references" title="Permanent link">&para;</a></h2>
+<p>Every kind of reference is one word. The load functions below take the address of the variable and
+return an owned reference or null.</p>
+<table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>Stored word</th>
+<th>Read with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>var x: C</code></td>
+<td>The object</td>
+<td>Read the word</td>
+</tr>
+<tr>
+<td><code>weak var x: C?</code></td>
+<td>0 for <code>nil</code>, otherwise the address of a side table entry with bit 0 set</td>
+<td><code>swift_weakLoadStrong(&amp;x)</code></td>
+</tr>
+<tr>
+<td><code>weak var x: AnyObject?</code></td>
+<td>The same, or a weak reference of the ObjC runtime</td>
+<td><code>swift_unknownObjectWeakLoadStrong(&amp;x)</code></td>
+</tr>
+<tr>
+<td><code>unowned let x: C</code></td>
+<td>The object, which can already be deinitialized</td>
+<td>Read the word</td>
+</tr>
+<tr>
+<td><code>unowned(unsafe)</code>, <code>Unmanaged&lt;C&gt;</code></td>
+<td>The object, not counted</td>
+<td>Read the word</td>
+</tr>
+</tbody>
+</table>
+<h2 id="copying-and-destroying-a-value">Copying and destroying a value<a class="headerlink" href="#copying-and-destroying-a-value" title="Permanent link">&para;</a></h2>
+<p>A type is plain data when its values hold no references: integers, floats, <code>Bool</code>, unsafe pointers, and
+the structs, tuples and enums built from them. Copy such a value with <code>memcpy</code>. Destroying it does nothing.</p>
+<p>Any other value owns the references inside it. A copy retains each of them and a destroy releases each of
+them. The value witness table does both for any type through its <code>initializeWithCopy</code> and <code>destroy</code>
+entries. For a single word, the C function to call depends on what the word is. The bridge object
+functions accept every form of the word, including a small string and a tagged pointer.</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Retain and release with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference to a Swift class</td>
+<td><code>swift_retain</code>, <code>swift_release</code></td>
+</tr>
+<tr>
+<td>Reference that can be an ObjC object</td>
+<td><code>swift_unknownObjectRetain</code>, <code>swift_unknownObjectRelease</code></td>
+</tr>
+<tr>
+<td>Storage word of <code>String</code>, <code>Array</code>, <code>Dictionary</code>, <code>Set</code></td>
+<td><code>swift_bridgeObjectRetain</code>, <code>swift_bridgeObjectRelease</code></td>
+</tr>
+</tbody>
+</table>
+<p>A type is bitwise takable when a value can move to a new address with <code>memcpy</code>, after which the old bytes
+are dead. Almost every type is, including those that hold strong references. A weak reference is not,
+because the runtime functions work on the address of the variable. Copy one with <code>swift_weakCopyInit</code> and
+move one with <code>swift_weakTakeInit</code>. A struct that holds a weak reference is not bitwise takable either, so
+an existential always boxes it.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<p>Files of <a href="https://github.com/swiftlang/swift">swiftlang/swift</a> at commit <a href="https://github.com/swiftlang/swift/tree/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce"><code>1aedbbc2f0f2</code></a>:</p>
+<ul>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/docs/ABI/TypeLayout.rst"><code>docs/ABI/TypeLayout.rst</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/include/swift/ABI/ValueWitness.def"><code>include/swift/ABI/ValueWitness.def</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/include/swift/Runtime/HeapObject.h"><code>include/swift/Runtime/HeapObject.h</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/include/swift/Runtime/ExistentialContainer.h"><code>include/swift/Runtime/ExistentialContainer.h</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/stdlib/public/SwiftShims/swift/shims/RefCount.h"><code>stdlib/public/SwiftShims/swift/shims/RefCount.h</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/stdlib/public/core/StringObject.swift"><code>stdlib/public/core/StringObject.swift</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/stdlib/public/core/ContiguousArrayBuffer.swift"><code>stdlib/public/core/ContiguousArrayBuffer.swift</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/stdlib/public/runtime/ErrorObject.h"><code>stdlib/public/runtime/ErrorObject.h</code></a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../metadata/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Metadata">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Metadata
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../resilience-dispatch-concurrency/" class="md-footer__link md-footer__link--next" aria-label="Next: Resilience, dispatch, concurrency">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Resilience, dispatch, concurrency
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Licensed under the project LICENSE
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

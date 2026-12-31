@@ -1,0 +1,2129 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+      
+      
+      
+        <link rel="canonical" href="https://doronz88.github.io/hilda/latest/swift-abi/resilience-dispatch-concurrency/">
+      
+      
+        <link rel="prev" href="../layout/">
+      
+      
+        <link rel="next" href="../../api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Resilience, dispatch, concurrency - Hilda</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"IBM Plex Sans";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/hilda.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Resilience, dispatch, concurrency - Hilda">
+  <meta property="og:description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+  <meta property="og:image" content="https://doronz88.github.io/hilda/latest/assets/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:url" content="https://doronz88.github.io/hilda/latest/swift-abi/resilience-dispatch-concurrency/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Resilience, dispatch, concurrency - Hilda">
+  <meta name="twitter:description" content="Hilda bridges LLDB and IPython to deliver an improved debugging workflow.">
+  <meta name="twitter:image" content="https://doronz88.github.io/hilda/latest/assets/social-card.png">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#resilience-dispatch-and-concurrency" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  This is not the documentation of the latest release.
+  <a href="../../.."><strong>Go to the latest release.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Hilda" class="md-header__button md-logo" aria-label="Hilda" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Hilda
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Resilience, dispatch, concurrency
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/doronz88/hilda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    doronz88/hilda
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../hilda-modes-of-operation/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Hilda" class="md-nav__button md-logo" aria-label="Hilda" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    Hilda
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/doronz88/hilda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    doronz88/hilda
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-modes-of-operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modes of operation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-symbols/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Symbols
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-objective-c-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Objective-C support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-method-set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Method set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-shortcuts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shortcuts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-snippets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Snippets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Swift
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hilda-swift-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_8_2" id="__nav_3_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift ABI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_8_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Swift ABI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calling-convention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calling convention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mangling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mangling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resilience, dispatch, concurrency
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resilience, dispatch, concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#library-evolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Library evolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resilient-structs-and-enums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resilient structs and enums
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#frozen-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frozen types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resilient-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resilient classes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#telling-whether-a-type-is-resilient" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Telling whether a type is resilient
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direct-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Direct calls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-class-vtable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The class vtable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dispatch-thunks-and-method-lookup-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dispatch thunks and method lookup functions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protocol-witness-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protocol witness tables
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calling-a-witness-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calling a witness method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#objective-c-dispatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objective-C dispatch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-symbol-to-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which symbol to call
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#async-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Async functions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tasks-executors-and-actors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tasks, executors and actors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calling-an-async-function-from-a-debugger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calling an async function from a debugger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HildaClient
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/symbols/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Symbols & Objective-C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/breakpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Breakpoints & watchpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/swift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exceptions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#library-evolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Library evolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resilient-structs-and-enums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resilient structs and enums
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#frozen-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frozen types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resilient-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resilient classes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#telling-whether-a-type-is-resilient" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Telling whether a type is resilient
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direct-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Direct calls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-class-vtable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The class vtable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dispatch-thunks-and-method-lookup-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dispatch thunks and method lookup functions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protocol-witness-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protocol witness tables
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calling-a-witness-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calling a witness method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#objective-c-dispatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objective-C dispatch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-symbol-to-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which symbol to call
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#async-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Async functions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tasks-executors-and-actors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tasks, executors and actors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calling-an-async-function-from-a-debugger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calling an async function from a debugger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/doronz88/hilda/edit/main/docs/swift-abi/resilience-dispatch-concurrency.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="resilience-dispatch-and-concurrency">Resilience, dispatch and concurrency<a class="headerlink" href="#resilience-dispatch-and-concurrency" title="Permanent link">&para;</a></h1>
+<p>This page covers three things that decide which symbol a debugger calls and how it calls it. Library
+evolution changes how the values of a library's types are passed and where their layout is found. Method
+dispatch decides which symbol reaches the implementation that the program itself would run. An <code>async</code>
+function has a calling convention of its own, which an ordinary injected call cannot satisfy.</p>
+<h2 id="library-evolution">Library evolution<a class="headerlink" href="#library-evolution" title="Permanent link">&para;</a></h2>
+<p>A module built with <code>-enable-library-evolution</code> can ship a new version without its clients being recompiled.
+The system frameworks are built this way. The modules of an application normally are not.</p>
+<p>In exchange, the next version of the library may change its public types. It may add and reorder the stored
+properties of a struct, remove those that are not public, turn a stored property into a computed one, and add
+and reorder the cases of an enum. A type that may change like this is <strong>resilient</strong>. A struct, enum or class
+is resilient when all of these hold:</p>
+<ul>
+<li>its module is built with library evolution</li>
+<li>it is <code>public</code> or <code>@usableFromInline</code></li>
+<li>it is not declared <code>@frozen</code></li>
+<li>it is not imported from C and is not an <code>@objc</code> enum</li>
+</ul>
+<h2 id="resilient-structs-and-enums">Resilient structs and enums<a class="headerlink" href="#resilient-structs-and-enums" title="Permanent link">&para;</a></h2>
+<p>A resilient struct or enum is handled by address wherever it appears in a signature. The rule does not depend
+on the caller: the library's own functions follow it too, so an exported function can be called without
+knowing the layout of the type.</p>
+<table>
+<thead>
+<tr>
+<th>Position</th>
+<th>How it travels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Argument</td>
+<td>The address of the value, in the next integer argument register</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>The caller passes the address of a buffer in <code>x8</code></td>
+</tr>
+<tr>
+<td><code>self</code> of a method</td>
+<td>The address of the value, in <code>x20</code></td>
+</tr>
+</tbody>
+</table>
+<p>The size, alignment and stride of the type are known only at run time, from its value witness table. The
+symbol of that table (<code>WV</code>) is not exported. Call the metadata accessor (<code>Ma</code>) with request 0 and read the
+word before the address it returns: that word points to the table. A caller sizes the result buffer from it,
+and copies and destroys values with its <code>initializeWithCopy</code> and <code>destroy</code> functions.
+<a href="../metadata/">Metadata</a> gives the layout of the table.</p>
+<p>Stored properties are reached through the exported accessors: the getter (<code>vg</code>) and the setter (<code>vs</code>). A
+property that is stored today may be computed in the next release, and the accessors hide the difference. A
+debugger can still read the fields in place. The offsets that hold for the running process are in the field
+offset vector of the metadata, an array of <code>uint32_t</code> at the word the type descriptor names.</p>
+<p>The tag numbers of a resilient enum are not fixed either. The library exports one 32-bit global per case
+(<code>WC</code>) that holds the tag of that case. The value witness <code>getEnumTag</code> returns the tag of a value, to compare
+with those globals. <code>destructiveProjectEnumData</code> turns the value into its payload in place, so apply it to a
+copy. To build a value, write the payload at the start of the buffer and call <code>destructiveInjectEnumTag</code> with
+the tag read from <code>WC</code>. The library exports no function that constructs a case.</p>
+<h2 id="frozen-types">Frozen types<a class="headerlink" href="#frozen-types" title="Permanent link">&para;</a></h2>
+<p><code>@frozen</code> on a struct or an enum promises that its stored properties or cases never change. Its layout is
+then part of the ABI, and the type follows the ordinary rules of the
+<a href="../calling-convention/">calling convention</a>: it travels in registers when it fits, and its field offsets and
+tag numbers are constants. Nearly every public type of the standard library is <code>@frozen</code>. The compiled
+library does not record the attribute. It is written in the <code>.swiftinterface</code> file of the module in the SDK.</p>
+<h2 id="resilient-classes">Resilient classes<a class="headerlink" href="#resilient-classes" title="Permanent link">&para;</a></h2>
+<p>A class instance is always a reference, so resilience does not change how it is passed. What is not fixed is
+the layout of the stored properties, the set of vtable entries, and the size of the class metadata.</p>
+<p>Each stored property has a global that holds its byte offset (<code>Wvd</code>). When the class has resilient storage
+the global is a local symbol, visible only if the local symbols of the image are available. The class
+metadata also has a field offset vector, one word per stored property, at the word the descriptor names. The
+property accessors work without any of this.</p>
+<p>A class may inherit from a resilient class of another module. The part of its metadata that belongs to the
+superclass then has a size known only at run time, and bit 13 of the upper half of the descriptor flags is
+set (<code>Class_HasResilientSuperclass</code>). The members of the class itself are found through an exported global
+(<code>Mo</code>). Its first word, <code>ImmediateMembersOffset</code>, is their offset in bytes from the address point of the
+metadata. The runtime fills it when it initializes the metadata.</p>
+<h2 id="telling-whether-a-type-is-resilient">Telling whether a type is resilient<a class="headerlink" href="#telling-whether-a-type-is-resilient" title="Permanent link">&para;</a></h2>
+<p>The interface file of the module is the only complete answer: the type is resilient when the module is built
+with library evolution and the declaration is not <code>@frozen</code>. A type imported from C always has a fixed layout.
+Without an interface file, the symbols of the image give a partial answer. Only a library built with library
+evolution exports enum case globals (<code>WC</code>) and dispatch thunks (<code>Tj</code>). No symbol separates a <code>@frozen</code> struct
+from a resilient one in such a library.</p>
+<h2 id="direct-calls">Direct calls<a class="headerlink" href="#direct-calls" title="Permanent link">&para;</a></h2>
+<p>Some members have a single implementation, and their own symbol is that implementation. These are global
+functions, methods of structs and enums, methods declared in an extension, <code>final</code> methods, every member of a
+<code>final class</code>, initializers and deinitializers. A debugger calls the symbol.</p>
+<h2 id="the-class-vtable">The class vtable<a class="headerlink" href="#the-class-vtable" title="Permanent link">&para;</a></h2>
+<p>A non-final method of a class is called through the vtable, which is part of the class metadata. From word
+10 after the address point, the metadata holds the members of each class in the hierarchy, root class first.
+Each class adds its generic arguments, then its field offset vector, then its vtable entries.</p>
+<p>A method gets an entry unless it is <code>final</code>, <code>@objc dynamic</code> or imported. An initializer enters as its
+allocating entry point, and a stored property as its accessors. Destructors have no entry. An override
+reuses the slot of the method it overrides.</p>
+<p>When bit 15 of the upper half of its flags is set (<code>Class_HasVTable</code>), the class descriptor ends with a
+description of the entries the class introduces:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">struct</span><span class="w"> </span><span class="nc">VTableDescriptorHeader</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">VTableOffset</span><span class="p">;</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">VTableSize</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">struct</span><span class="w"> </span><span class="nc">MethodDescriptor</span><span class="w">       </span><span class="p">{</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">Flags</span><span class="p">;</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">Impl</span><span class="p">;</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// VTableSize of them, Impl is relative</span>
+</code></pre></div>
+<p>The first entry is at word <code>VTableOffset</code> from the address point. For a class with a resilient superclass it
+is at word <code>ImmediateMembersOffset / 8 + VTableOffset</code>. The slot of a method is the first entry plus the
+index of its method descriptor in the array. The symbol with the suffix <code>Tq</code> is the address of that
+descriptor, so it identifies a slot without a count. In <code>Flags</code>, the low four bits are the kind of member,
+<code>0x10</code> marks an instance member and <code>0x40</code> an <code>async</code> one. The slot of an <code>async</code> method points to an async
+function pointer record, not to code.</p>
+<p>When the runtime initializes the metadata of a class, it copies the slots of the superclass, fills the slots
+the class introduces, and then replaces the ones the class overrides. The metadata of the dynamic class of an
+object therefore holds the overrides. On arm64e each slot is signed with the IA key, or the DA key for an
+<code>async</code> method, and the discriminator blends the address of the slot with the upper 16 bits of <code>Flags</code>.</p>
+<h2 id="dispatch-thunks-and-method-lookup-functions">Dispatch thunks and method lookup functions<a class="headerlink" href="#dispatch-thunks-and-method-lookup-functions" title="Permanent link">&para;</a></h2>
+<p>The vtable of a resilient class may gain entries in the next release, so code outside its module cannot
+hold a slot number. The library exports symbols that do the lookup instead: a method descriptor (<code>Tq</code>) and a
+dispatch thunk (<code>Tj</code>) for each vtable entry, and a method lookup function (<code>Mu</code>) for each class.</p>
+<p>A dispatch thunk has exactly the signature of its method. It takes <code>self</code> from <code>x20</code>, reads the class from
+the object, loads the slot and jumps to it with every argument untouched. When <code>self</code> is a metatype, as for a
+class method or an allocating initializer, the thunk uses it as the metadata. A debugger calls the thunk with
+the registers it would set for the method.</p>
+<p>The implementation of a non-final method of a resilient class is not exported, because it is meant to be
+reached only through the vtable. Overrides in subclasses are not exported either and have no thunk of their
+own. The thunk of the method in the class that introduced it reaches them. An <code>async</code> method has an <code>async</code>
+thunk with its own async function pointer record (<code>TjTu</code>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">open</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Shape</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">open</span><span class="w"> </span><span class="kd">func</span><span class="w"> </span><span class="nf">area</span><span class="p">(</span><span class="n">scale</span><span class="p">:</span><span class="w"> </span><span class="nb">Double</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Double</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// in Shapes, built with library evolution</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$s6Shapes5ShapeC4area5scaleS2d_tF      the implementation, a local symbol
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>$s6Shapes5ShapeC4area5scaleS2d_tFTq    method descriptor
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>$s6Shapes5ShapeC4area5scaleS2d_tFTj    dispatch thunk
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>$s6Shapes5ShapeCMu                     method lookup function
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>d0  = scale
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>x20 = the object, a Shape or an instance of any subclass
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>call $s6Shapes5ShapeC4area5scaleS2d_tFTj      // the result is in d0
+</code></pre></div>
+<p>The method lookup function uses the Swift convention. It takes the class metadata in <code>x0</code> and a method
+descriptor in <code>x1</code>, and returns the address of the implementation that class uses. Compiled code calls it for
+<code>super</code> calls across modules.</p>
+<h2 id="protocol-witness-tables">Protocol witness tables<a class="headerlink" href="#protocol-witness-tables" title="Permanent link">&para;</a></h2>
+<p>A witness table describes how one type conforms to one protocol. It is an array of words.</p>
+<table>
+<thead>
+<tr>
+<th>Slots</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Protocol conformance descriptor</td>
+</tr>
+<tr>
+<td>Next</td>
+<td>Witness tables of the inherited protocols, then of the associated conformances (<code>Self.A: P</code>)</td>
+</tr>
+<tr>
+<td>Next</td>
+<td>Associated types</td>
+</tr>
+<tr>
+<td>Last</td>
+<td>The members in declaration order: methods, initializers, and each accessor of a property or subscript</td>
+</tr>
+</tbody>
+</table>
+<p><code>@objc</code> and marker protocols take no slot. An associated type slot holds a metadata pointer, or, until its
+first use, a pointer to a mangled name with the low bit set. Read it with <code>swift_getAssociatedTypeWitness</code>.</p>
+<p>The protocol descriptor ends with one 8-byte requirement record per slot after slot 0, in the same order.
+The slot of a requirement is therefore 1 plus the index of its record. A resilient protocol exports the
+address of each method's record (<code>Tq</code>) and the address one record before the first (<code>TL</code>), so the slot is
+<code>(Tq - TL) / 8</code>.</p>
+<p><code>swift_conformsToProtocol(metadata, protocolDescriptor)</code> returns the witness table of a type for a protocol,
+or null when the type does not conform. It uses the C convention. The descriptor is the address of the
+protocol descriptor symbol (<code>Mp</code>), unsigned on arm64e too.</p>
+<h2 id="calling-a-witness-method">Calling a witness method<a class="headerlink" href="#calling-a-witness-method" title="Permanent link">&para;</a></h2>
+<p>A witness method takes two arguments more than the requirement declares: the metadata of the conforming type
+and the witness table. They follow the declared arguments and the generic arguments of the method itself, in
+the next integer argument registers. <code>self</code> is in <code>x20</code>. For an instance requirement it is the address of the
+value. For a static requirement or an initializer it is the metatype. A result of type <code>Self</code> or of an
+associated type is returned through <code>x8</code>.</p>
+<p>A resilient protocol exports a dispatch thunk (<code>Tj</code>) for each requirement. The thunk has this convention,
+loads the witness from the table it is given and jumps to it. A protocol that is not resilient has no thunk:
+load the slot from the witness table and call it the same way. On arm64e the slot is signed with the IA key
+and a discriminator taken from the requirement.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kd">public</span><span class="w"> </span><span class="kd">protocol</span><span class="w"> </span><span class="nc">Drawable</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">func</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="nb">Int</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Bool</span><span class="w"> </span><span class="p">}</span><span class="w">     </span><span class="c1">// in Shapes, built with library evolution</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>x0  = width
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>x1  = metadata of the conforming type
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>x2  = witness table of its conformance to Drawable
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>x20 = address of the value
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>call $s6Shapes8DrawableP4draw5widthSbSi_tFTj      // the result is in x0
+</code></pre></div>
+<h2 id="objective-c-dispatch">Objective-C dispatch<a class="headerlink" href="#objective-c-dispatch" title="Permanent link">&para;</a></h2>
+<p>An <code>@objc</code> member has an entry in the Objective-C method list of its class. The entry points to a thunk with
+the C convention, <code>(id self, SEL _cmd, arguments...)</code>, so <code>objc_msgSend</code> reaches it and <code>x20</code> plays no part.
+The thunk converts between <code>String</code> and <code>NSString</code>, <code>Array</code> and <code>NSArray</code>, <code>Bool</code> and <code>BOOL</code> and the other
+bridged types. It turns <code>throws</code> into a trailing <code>NSError</code> out-parameter and <code>async</code> into a completion
+handler block. Its symbol (<code>To</code>) is never exported. Members that are not <code>@objc</code> are absent from the list.</p>
+<p>An <code>@objc dynamic</code> member has no vtable entry, and Swift code calls it with <code>objc_msgSend</code> as well. A member
+that is <code>@objc</code> without <code>dynamic</code> has both: the vtable entry for Swift callers and the thunk for Objective-C
+callers. A <code>dynamic</code> member that is not <code>@objc</code> keeps its ordinary symbol, which jumps through a variable.</p>
+<h2 id="which-symbol-to-call">Which symbol to call<a class="headerlink" href="#which-symbol-to-call" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>What reaches the implementation the program would run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global function, struct or enum method, extension method, initializer</td>
+<td>Its own symbol</td>
+</tr>
+<tr>
+<td><code>final</code> method, member of a <code>final class</code></td>
+<td>Its own symbol</td>
+</tr>
+<tr>
+<td>Non-final method or accessor of a resilient class</td>
+<td>The dispatch thunk (<code>Tj</code>) of the method in the class that introduced it</td>
+</tr>
+<tr>
+<td>Non-final method of a class that is not resilient</td>
+<td>The vtable slot in the metadata of the object's class. Its own symbol misses an override</td>
+</tr>
+<tr>
+<td>Requirement of a resilient protocol</td>
+<td>The dispatch thunk (<code>Tj</code>) of the requirement, with the metadata and the witness table</td>
+</tr>
+<tr>
+<td>Requirement of another protocol</td>
+<td>The slot of the witness table, with the same arguments</td>
+</tr>
+<tr>
+<td><code>@objc dynamic</code> member</td>
+<td><code>objc_msgSend</code> with the selector</td>
+</tr>
+<tr>
+<td><code>async</code> method of a resilient class</td>
+<td>The async function pointer record of the thunk (<code>TjTu</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="async-functions">Async functions<a class="headerlink" href="#async-functions" title="Permanent link">&para;</a></h2>
+<p>An <code>async</code> function receives a context from its caller and finishes by calling a function stored in that
+context, not by returning. Each <code>async</code> function has an async function pointer record (<code>Tu</code>): a 32-bit
+relative pointer to the code and the 32-bit size of the context. The caller allocates a context of that size,
+normally with <code>swift_task_alloc</code>. The context begins with two pointers, both signed on arm64e: <code>Parent</code>, the
+context of the caller, and <code>ResumeParent</code>, the function where the caller continues.</p>
+<table>
+<thead>
+<tr>
+<th>Register</th>
+<th>At entry</th>
+<th>When the function finishes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x22</code></td>
+<td>The new context</td>
+<td>The same context</td>
+</tr>
+<tr>
+<td><code>x0</code>-<code>x7</code></td>
+<td>Addresses of results returned in memory, then the arguments</td>
+<td>The direct results</td>
+</tr>
+<tr>
+<td><code>x20</code></td>
+<td><code>self</code> or the closure context</td>
+<td>The error, for a <code>throws</code> function</td>
+</tr>
+</tbody>
+</table>
+<p>The function returns <code>void</code>. A result in memory has its address passed as a leading ordinary argument, not in
+<code>x8</code>. To finish, the function jumps to <code>ResumeParent</code> with the registers of the last column. When it suspends
+instead, it returns to whatever resumed the task, and the rest of it runs later, possibly on another thread.</p>
+<h2 id="tasks-executors-and-actors">Tasks, executors and actors<a class="headerlink" href="#tasks-executors-and-actors" title="Permanent link">&para;</a></h2>
+<p>A task is the unit that runs <code>async</code> code. It is a heap object that stores the function and the context to
+resume, at offsets <code>0x38</code> and <code>0x40</code>, both signed. A thread knows the task it is running from thread-local
+state, which the runtime sets while it runs the task.</p>
+<p>An executor is where tasks run. A reference to a serial executor is two words, an identity and an
+implementation. Both are zero for the generic executor, which is the global concurrent pool. For a default
+actor the identity is the actor and the implementation is zero.</p>
+<p>An actor is a class instance. A default actor keeps 12 words of private state after the 16-byte object
+header, so its stored properties start at <code>0x70</code>. An <code>async</code> function isolated to an actor begins by
+switching to the actor's executor (<code>swift_task_switch</code>). If the task is already there the function continues
+inline. Otherwise the task is enqueued on that executor, and the function continues when it runs there.</p>
+<p>A synchronous function isolated to an actor has the ordinary convention and normally contains no check. An
+injected call to it runs, but it is not serialized with the actor. Run a call that touches <code>@MainActor</code> state
+on the main thread. The <code>@objc</code> thunk of a <code>@MainActor</code> method compiled in Swift 6 mode checks its executor,
+and the check stops the process when it runs on another thread.</p>
+<h2 id="calling-an-async-function-from-a-debugger">Calling an async function from a debugger<a class="headerlink" href="#calling-an-async-function-from-a-debugger" title="Permanent link">&para;</a></h2>
+<p>An injected call sets the argument registers, jumps to the function and waits for it to return to the return
+address. An <code>async</code> function fits none of this. It needs a current task on the thread, a context that its
+caller allocates, and a function to call when it finishes. It may also suspend and finish on another thread,
+which cannot happen while the debugger holds the other threads stopped. A call into the concurrency runtime
+can also deadlock when another thread was stopped inside it holding a lock.</p>
+<p>The runtime can supply the task. The steps below follow from the runtime source and are untested.</p>
+<ol>
+<li>Create a task with <code>swift_task_create(flags, options, resultType, entry, closureContext)</code>. It returns the
+   task in <code>x0</code> and its initial context in <code>x1</code>. Bit 12 of <code>flags</code> enqueues the task at once. A null
+   <code>resultType</code> makes a task that keeps no result.</li>
+<li>Pass an async function pointer record as <code>entry</code>. The runtime calls it as a closure, with the context in
+   <code>x22</code> and <code>closureContext</code> in <code>x20</code>. Only a function with no parameters and no direct result has that
+   shape, such as <code>func f() async</code> or a method of a class with <code>self</code> as the closure context. Any other
+   function needs code inside the process that has the closure shape and forwards to it.</li>
+<li>On arm64e, sign <code>entry</code> with the DA key, which needs a signing operation inside the process.</li>
+<li>Resume the whole process, because the task runs on a thread of its executor.</li>
+<li>Wait for the task to finish. It finishes by calling the <code>ResumeParent</code> of its initial context, on
+   whichever thread runs it last, with a thrown error in <code>x20</code>. Then release the task.</li>
+</ol>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<p>Files of <a href="https://github.com/swiftlang/swift">swiftlang/swift</a> at commit <a href="https://github.com/swiftlang/swift/tree/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce"><code>1aedbbc2f0f2</code></a>:</p>
+<ul>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/docs/LibraryEvolution.rst"><code>docs/LibraryEvolution.rst</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/include/swift/ABI/Metadata.h"><code>include/swift/ABI/Metadata.h</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/include/swift/ABI/MetadataValues.h"><code>include/swift/ABI/MetadataValues.h</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/lib/SIL/IR/SILSymbolVisitor.cpp"><code>lib/SIL/IR/SILSymbolVisitor.cpp</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/lib/IRGen/GenThunk.cpp"><code>lib/IRGen/GenThunk.cpp</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/lib/IRGen/GenCall.cpp"><code>lib/IRGen/GenCall.cpp</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/include/swift/ABI/Task.h"><code>include/swift/ABI/Task.h</code></a></li>
+<li><a href="https://github.com/swiftlang/swift/blob/1aedbbc2f0f29b64ad24e00ce1fe34ffae08afce/include/swift/Runtime/Concurrency.h"><code>include/swift/Runtime/Concurrency.h</code></a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../layout/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Layout">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Layout
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../api/" class="md-footer__link md-footer__link--next" aria-label="Next: Overview">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Licensed under the project LICENSE
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

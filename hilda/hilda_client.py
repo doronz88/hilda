@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from functools import cached_property, wraps
 from pathlib import Path
-from typing import Any, Callable, Optional, Union
+from typing import Any, Callable, Optional, TypeVar, Union
 
 import click
 import hexdump
@@ -47,10 +47,19 @@ from hilda.lldb_importer import lldb
 from hilda.objective_c_symbol import ObjectiveCSymbol
 from hilda.registers import Registers
 from hilda.snippets.mach import CFRunLoopServiceMachPort_hooks
+from hilda.swift.client import SwiftSupport
 from hilda.symbol import Symbol
 from hilda.symbols import SymbolList
 from hilda.ui.ui_manager import UiManager
 from hilda.watchpoints import WatchpointList
+
+if typing.TYPE_CHECKING:
+    from hilda.launch_lldb import LLDBListenerThread
+
+T = TypeVar("T")
+
+# How many seconds stop() waits for the process to stop.
+STOP_TIMEOUT = 20
 
 lldb.KEYSTONE_SUPPORT = True
 try:
@@ -137,8 +146,20 @@ def stop_is_needed(func: Callable):
 class HildaClient:
     RETVAL_BIT_COUNT = 64
 
-    def __init__(self, debugger: lldb.SBDebugger) -> None:
+    def __init__(self, debugger: lldb.SBDebugger, listener: Optional["LLDBListenerThread"] = None) -> None:
+        """
+        :param debugger: LLDB debugger, whose selected target is the one to work on
+        :param listener: the thread that handles the events of the process, when Hilda runs one of its own
+            and not inside LLDB
+        """
         self.logger = logging.getLogger(__name__)
+        self._listener = listener
+        # Whether stop() is at work. A breakpoint that is hit meanwhile has its callback run from inside it.
+        self._stopping = False
+        # Whether the process was resumed since the last stop it is known to be in: see _is_stopped().
+        self._resumed = False
+        if listener is not None:
+            listener.on_stop = self._on_stop
         self.endianness = "<"
         self.debugger = debugger
         self.target = debugger.GetSelectedTarget()
@@ -238,6 +259,11 @@ class HildaClient:
             return ObjectiveCSymbol.create(int(address), self)
         except HildaException as e:
             raise CreatingObjectiveCSymbolError from e
+
+    @cached_property
+    def swift(self) -> SwiftSupport:
+        """Swift support: calling Swift functions and converting Swift values."""
+        return SwiftSupport(self)
 
     def inject(self, filename: str) -> SymbolList:
         """
@@ -348,17 +374,42 @@ class HildaClient:
         """
         return self._std_string(address)
 
+    def serialized(self, function: Callable[[], T]) -> T:
+        """
+        Resume or stop the process, or change its breakpoints, with no callback of a breakpoint running and
+        with the process in the state it reports: on the thread that handles the events of the process, if
+        Hilda runs one. See LLDBListenerThread.call().
+        """
+        if self._listener is None:
+            return function()
+
+        return self._listener.call(function)
+
     def stop(self, *args) -> None:
         """Stop process."""
-        self.debugger.SetAsync(False)
+        self.serialized(self._stop)
 
-        is_running = self.process.GetState() == lldb.eStateRunning
-        if not is_running:
+    def _stop(self) -> None:
+        if self._is_stopped() or self.process.GetState() not in (lldb.eStateRunning, lldb.eStateStopped):
+            self.debugger.SetAsync(False)
             self.log_debug("already stopped")
             return
 
-        if not self.process.Stop().Success():
+        self._stopping = True
+        try:
+            if self._listener is not None:
+                stopped = self._listener.interrupt(STOP_TIMEOUT)
+            else:
+                self.debugger.SetAsync(False)
+                stopped = self.process.Stop().Success()
+        finally:
+            self._stopping = False
+
+        if not stopped:
             self.log_critical("failed to stop process")
+
+        self.debugger.SetAsync(False)
+        self._on_stop()
 
     def run_for(self, seconds: float) -> None:
         """
@@ -372,6 +423,14 @@ class HildaClient:
 
     def cont(self, *args) -> None:
         """Continue process."""
+        self.serialized(self._cont)
+
+    def _cont(self) -> None:
+        if self._stopping:
+            # The callback of a breakpoint that was hit while the user stops the process: it stays stopped.
+            self.log_debug("the process is being stopped")
+            return
+
         is_running = self.process.GetState() == lldb.eStateRunning
 
         if is_running:
@@ -385,6 +444,8 @@ class HildaClient:
         if not self.process.Continue().Success():
             self.log_critical("failed to continue process")
 
+        self._resumed = True
+
     def detach(self) -> None:
         """
         Detach from process.
@@ -392,6 +453,9 @@ class HildaClient:
         Useful in order to exit gracefully so process doesn't get killed
         while you exit
         """
+        self.serialized(self._detach)
+
+    def _detach(self) -> None:
         if not self.process.is_alive:
             return
         if not self.process.Detach().Success():
@@ -470,7 +534,7 @@ class HildaClient:
         args.extend(self._serialize_call_params(params))
         call_expression = self._generate_call_expression(self.symbols.objc_msgSend, args)
         with self.stopped():
-            return self.evaluate_expression(call_expression)
+            return self._evaluate_call_expression(call_expression)
 
     def call(self, address, argv: Optional[list] = None):
         """
@@ -483,7 +547,22 @@ class HildaClient:
             argv = []
         call_expression = self._generate_call_expression(address, self._serialize_call_params(argv))
         with self.stopped():
-            return self.evaluate_expression(call_expression)
+            return self._evaluate_call_expression(call_expression)
+
+    def swift_call(self, address, *args, **kwargs):
+        """
+        Call a Swift function at given address.
+
+        Alias of self.swift.call(): `ret` is the type of the result, `context` the value of the context
+        register (`self`) and `throws` tells if the function is declared `throws`.
+
+            p.swift_call(p.symbols['$s5MyApp7CounterC5greetyS2SF'], 'me', context=counter, ret=swift.String)
+
+        :param address: address of the function, or its mangled name
+        :param args: arguments, in the order of the lowered signature
+        :return: function's return value, converted by `ret`
+        """
+        return self.swift.call(address, *args, **kwargs)
 
     def monitor(self, address, condition: Optional[str] = None, **options) -> HildaBreakpoint:
         """
@@ -660,7 +739,7 @@ class HildaClient:
         obj_c_code = (self._hilda_root / "objective_c" / "to_ns_from_json.m").read_text()
         expression = obj_c_code.replace("__json_object_dump__", json_data.replace('"', r"\""))
         try:
-            return self.evaluate_expression(expression)
+            return self._evaluate_call_expression(expression)
         except EvaluatingExpressionError as e:
             raise ConvertingToNsObjectError from e
 
@@ -679,7 +758,7 @@ class HildaClient:
             raise ConvertingFromNSObjectError from e
         return json.loads(json_dump, object_hook=self._from_ns_json_object_hook)["root"]
 
-    def evaluate_expression(self, expression: str) -> Union[float, Symbol]:
+    def evaluate_expression(self, expression: str, language: Optional[str] = None) -> Union[float, Symbol]:
         """
         Wrapper for LLDB's EvaluateExpression.
         Used for quick code snippets.
@@ -690,22 +769,21 @@ class HildaClient:
             evaluate_expression(f'[[{currentDevice} systemName] hasPrefix:@"2"]')
 
         :param expression: Expression to evaluate
+        :param language: The language of the expression, as LLDB names it: 'objective-c++', 'swift'. By default
+            LLDB takes the one of the current frame, so in Swift code that has debug information a C expression,
+            such as `$x0`, has to say 'objective-c++'.
         :return: Returned value (either float or a Symbol)
         """
+        language_type = None
+        if language is not None:
+            language_type = lldb.SBLanguageRuntime.GetLanguageTypeFromString(language)
+            if language_type == lldb.eLanguageTypeUnknown:
+                raise ValueError(f"LLDB has no language named {language}")
+
         # prepending a prefix so LLDB knows to return an int type
         formatted_expression = f"(intptr_t)0x{expression:x}" if isinstance(expression, int) else str(expression)
-
-        options = lldb.SBExpressionOptions()
-        options.SetIgnoreBreakpoints(self.configs.evaluation_ignore_breakpoints)
-        options.SetTryAllThreads(True)
-        options.SetUnwindOnError(self.configs.evaluation_unwind_on_error)
-
-        sbvalue = self.frame.EvaluateExpression(formatted_expression, options)
-
-        if not sbvalue.error.Success():
-            raise EvaluatingExpressionError(str(sbvalue.error))
-
-        return self._get_symbol_or_float_from_sbvalue(sbvalue)
+        value = self._evaluate_expression_value(formatted_expression, language_type)
+        return self._get_symbol_or_float_from_sbvalue(value)
 
     def import_module(self, filename: str, name: Optional[str] = None) -> Any:
         """
@@ -761,10 +839,9 @@ class HildaClient:
         If interval is supplied, then if the device is in running state, it will sleep for the interval
         given before and after execution.
         """
-        is_running = self.process.GetState() == lldb.eStateRunning
+        is_running = self.serialized(self._stop_if_running)
 
         if is_running:
-            self.stop()
             time.sleep(interval)
 
         try:
@@ -773,6 +850,32 @@ class HildaClient:
             if is_running:
                 time.sleep(interval)
                 self.cont()
+
+    def _on_stop(self) -> None:
+        """The process has stopped and stays so. This runs on the thread that handles its events."""
+        self._resumed = False
+        self.breakpoints.delete_retired()
+
+    def _is_stopped(self) -> bool:
+        """
+        Whether the process is stopped for sure, which is when its breakpoints can be deleted.
+
+        What LLDB reports is not enough when Hilda handles the events: right after a callback resumed the
+        process, it is reported as stopped until the event of its resuming is handled. So a process is stopped
+        only if nothing resumed it since a stop that was handled.
+        """
+        if self.process.GetState() != lldb.eStateStopped:
+            return False
+
+        return self._listener is None or not self._resumed
+
+    def _stop_if_running(self) -> bool:
+        """:return: whether the process was running"""
+        is_running = self.process.GetState() == lldb.eStateRunning
+        if is_running:
+            self._stop()
+
+        return is_running
 
     @contextmanager
     def safe_malloc(self, size: int):
@@ -974,14 +1077,42 @@ class HildaClient:
                 raise NotImplementedError(f"cannot serialize argument of type: {type(arg)}")
         return args_conv
 
+    def _evaluate_expression_value(self, expression: str, language: Optional[int] = None) -> lldb.SBValue:
+        """
+        Evaluate an expression in the current frame and return LLDB's value for it.
+
+        :param language: the language of the expression; by default LLDB takes the one of the frame, so in a
+            Swift frame a C expression has to say what it is
+        """
+        options = lldb.SBExpressionOptions()
+        if language is not None:
+            options.SetLanguage(language)
+        options.SetIgnoreBreakpoints(self.configs.evaluation_ignore_breakpoints)
+        options.SetTryAllThreads(True)
+        options.SetUnwindOnError(self.configs.evaluation_unwind_on_error)
+
+        sbvalue = self.frame.EvaluateExpression(expression, options)
+
+        if not sbvalue.error.Success():
+            raise EvaluatingExpressionError(str(sbvalue.error))
+
+        return sbvalue
+
+    def _evaluate_call_expression(self, expression: str) -> Union[float, Symbol]:
+        """Evaluate a call this client generated. It is C, whatever the language of the current frame is."""
+        value = self._evaluate_expression_value(expression, lldb.eLanguageTypeObjC_plus_plus)
+        return self._get_symbol_or_float_from_sbvalue(value)
+
+    def _function_pointer_expression(self, address) -> str:
+        """An expression for a pointer through which the code at `address` can be called."""
+        if self.arch == "arm64e":
+            return f"ptrauth_sign_unauthenticated((void *){address}, ptrauth_key_asia, 0)"
+        return str(address)
+
     def _generate_call_expression(self, address, params):
         args_type = ",".join(["intptr_t"] * len(params))
         args_conv = ",".join(params)
-
-        if self.arch == "arm64e":
-            address = f"ptrauth_sign_unauthenticated((void *){address}, ptrauth_key_asia, 0)"
-
-        return f"((intptr_t(*)({args_type}))({address}))({args_conv})"
+        return f"((intptr_t(*)({args_type}))({self._function_pointer_expression(address)}))({args_conv})"
 
     @staticmethod
     def _std_string(value: Symbol) -> str:

@@ -67,8 +67,8 @@ plugins:
             heading_level: 2
   - llmstxt:
       markdown_description: >-
-        Hilda bridges LLDB and IPython for an improved debugging workflow — symbols, Objective-C
-        support, breakpoints/watchpoints, and a scriptable client.
+        Hilda bridges LLDB and IPython for an improved debugging workflow — symbols, Objective-C and
+        Swift support, breakpoints/watchpoints, and a scriptable client.
       full_output: llms-full.txt
       sections:
         Getting started:
@@ -79,6 +79,7 @@ plugins:
           - hilda-configuration.md
           - hilda-symbols.md
           - hilda-objective-c-support.md
+          - hilda-swift-support.md
           - hilda-method-set.md
           - hilda-shortcuts.md
           - hilda-snippets.md
@@ -87,7 +88,15 @@ plugins:
           - api/client.md
           - api/symbols.md
           - api/breakpoints.md
+          - api/swift.md
           - api/exceptions.md
+        Swift ABI reference:
+          - swift-abi/index.md
+          - swift-abi/calling-convention.md
+          - swift-abi/mangling.md
+          - swift-abi/metadata.md
+          - swift-abi/layout.md
+          - swift-abi/resilience-dispatch-concurrency.md
 
 markdown_extensions:
   - admonition
@@ -97,7 +106,7 @@ markdown_extensions:
   - toc: { permalink: true }
   - pymdownx.highlight: { anchor_linenums: true }
   - pymdownx.inlinehilite
-  - pymdownx.snippets
+  - pymdownx.snippets: { check_paths: true }
   - pymdownx.superfences
   - pymdownx.details
   - pymdownx.tabbed: { alternate_style: true }
@@ -116,11 +125,21 @@ nav:
       - Method set: hilda-method-set.md
       - Shortcuts: hilda-shortcuts.md
       - Snippets: hilda-snippets.md
+      - Swift:
+          - Swift support: hilda-swift-support.md
+          - Swift ABI:
+              - Overview: swift-abi/index.md
+              - Calling convention: swift-abi/calling-convention.md
+              - Mangling: swift-abi/mangling.md
+              - Metadata: swift-abi/metadata.md
+              - Layout: swift-abi/layout.md
+              - Resilience, dispatch, concurrency: swift-abi/resilience-dispatch-concurrency.md
   - API Reference:
       - Overview: api/index.md
       - HildaClient: api/client.md
       - Symbols & Objective-C: api/symbols.md
       - Breakpoints & watchpoints: api/breakpoints.md
+      - Swift: api/swift.md
       - Exceptions: api/exceptions.md
 
 extra:

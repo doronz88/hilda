@@ -11,6 +11,7 @@ __all__ = [
     "HildaException",
     "InvalidThreadIndexError",
     "LLDBError",
+    "SwiftError",
     "SymbolAbsentError",
 ]
 
@@ -91,3 +92,15 @@ class InvalidThreadIndexError(HildaException):
     """Raise when thread idx invalid"""
 
     pass
+
+
+class SwiftError(HildaException):
+    """Raise when a called Swift function throws."""
+
+    def __init__(self, error, description: str) -> None:
+        """
+        :param hilda.symbol.Symbol error: the thrown error, a boxed ``any Error`` the caller owns
+        :param description: its description
+        """
+        super().__init__(description)
+        self.error = error
